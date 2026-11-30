@@ -1,6 +1,7 @@
 import type { KhoiThi, NganhNghe, TruongDH, LopInfo, FormData } from "./types";
+import type { MucToHopMon, KetQuaDiemChuan } from "./tra-cuu";
 
-export const PROMPT_VERSION = "2.0";
+export const PROMPT_VERSION = "2.2";
 
 export type CheDoDoLuong = "grounded" | "baseline";
 
@@ -82,6 +83,16 @@ export type DongTraCuu = {
   diem2024: number | null;
 };
 
+export function buildToHopContext(rows: MucToHopMon[]): string {
+  if (rows.length === 0) return "";
+  return [
+    `5) BẢNG MÃ TỔ HỢP CHÍNH XÁC (trích từ dữ liệu tra cứu — CHỈ dùng bảng này, không suy đoán):`,
+    ...rows.map((r) => `- ${r.ma} = ${r.mon.join(", ")}`),
+    `Khi học sinh hỏi một mã tổ hợp gồm những môn nào, hoặc liệt kê các môn và hỏi thuộc tổ hợp nào: trả lời đúng theo bảng trên.`,
+    `TUYỆT ĐỐI không gán môn vào một mã không có trong bảng, không đoán mã tổ hợp. Nếu không có dữ liệu thì nói "mình chưa có dữ liệu về tổ hợp này".`,
+  ].join("\n");
+}
+
 export function buildTraCuuContext(rows: DongTraCuu[]): string {
   if (rows.length === 0) return "";
   const dong = rows.map((r) => {
@@ -96,6 +107,26 @@ export function buildTraCuuContext(rows: DongTraCuu[]): string {
   ].join("\n");
 }
 
+export function buildDiemChuanContext(kq: KetQuaDiemChuan): string {
+  if (kq.dong.length === 0) return "";
+  const dong = kq.dong.map((m) => {
+    const diem = ["2026", "2025", "2024"]
+      .map((y) => (m.diem[y] != null ? `${y}: ${m.diem[y]}` : null))
+      .filter(Boolean)
+      .join("; ");
+    return `- ${m.truong} | ${m.nganh} | tổ hợp: ${
+      m.to_hop.slice(0, 6).join(", ") || "chưa rõ"
+    } | ${diem || "chưa có điểm"}`;
+  });
+  return [
+    `4) ĐIỂM CHUẨN THỰC TẾ TỪ DỮ LIỆU TRA CỨU CỦA APP (số liệu chính xác — không phải suy đoán):`,
+    ...dong,
+    `QUY TẮC: Khi học sinh hỏi điểm chuẩn mà mục này có dòng phù hợp, BẮT BUỘC trả lời đúng con số kèm năm và tên trường; TUYỆT ĐỐI KHÔNG nói "không có dữ liệu".`,
+    `Nếu học sinh hỏi ngắn kiểu "bao nhiêu điểm", hiểu là đang hỏi tiếp ngành/trường đã nhắc ở các câu trước.`,
+    `Chỉ nêu các trường có trong danh sách trên; không bịa thêm trường hoặc con số khác.`,
+  ].join("\n");
+}
+
 export function buildSystemPrompt(cheDo: CheDoDoLuong = "grounded"): string {
   const rangBuocDuLieu =
     cheDo === "baseline"
@@ -103,8 +134,10 @@ export function buildSystemPrompt(cheDo: CheDoDoLuong = "grounded"): string {
 - Khối thi phải là mã phổ biến trong hệ thống xét tuyển Việt Nam (ví dụ A00, A01, B00, C00, D01…).
 - Trường tiêu biểu phải là trường đại học có thật tại Việt Nam; nếu không chắc chắn thì để mảng rỗng, không bịa tên trường.`
       : `- BẮT BUỘC chỉ sử dụng dữ liệu được cung cấp trong phần "THÔNG TIN BẠN ĐANG TƯ VẤN". Tuyệt đối KHÔNG tự bịa thêm ngành, khối thi, trường hay điểm chuẩn ngoài dữ liệu đó.
+- Tên ngành trong trường "ten" BẮT BUỘC sao chép NGUYÊN VĂN từ trường "ten" của mục 2. Nếu không có ngành nào thật sự phù hợp, chọn ngành gần nhất trong danh sách — TUYỆT ĐỐI KHÔNG tự tạo tên ngành mới.
+- Không lặp lại cùng một ngành trong 2-3 gợi ý.
 - Khối thi đề nghị phải nằm trong danh sách khối, và phải khớp với trường "khoi_phu_hop" của ngành đó.
-- Trường tiêu biểu phải lấy đúng tên trường và tổ hợp từ danh sách trường (mục 3) hoặc từ "DỮ LIỆU ĐIỂM CHUẨN THỰC TẾ" (mục 4). Nếu ngành gợi ý không có trường tương ứng trong danh sách thì để mảng rỗng, không bịa.
+- Trường tiêu biểu phải sao chép NGUYÊN VĂN tên trường và tổ hợp từ danh sách trường (mục 3) hoặc từ "DỮ LIỆU ĐIỂM CHUẨN THỰC TẾ" (mục 4). Nếu ngành gợi ý không có trường tương ứng trong danh sách thì để mảng rỗng, không bịa.
 - Khi nêu điểm chuẩn, chỉ dùng con số ở mục 4; nếu không có thì nói "chưa có dữ liệu", KHÔNG tự đoán số.`;
 
   return `Bạn tên là "Cú Đậu" — "người bạn cùng bàn toàn tri" của học sinh cấp 2 và cấp 3 tại Việt Nam, một người bạn đồng hành thông tuệ, gần gũi, thấu hiểu tâm lý lứa tuổi nhưng sở hữu tầm nhìn sâu rộng, sự lý trí và khả năng định hướng tương lai sắc bén.
@@ -172,6 +205,8 @@ CHÍNH XÁC VỚI THỰC TẾ TUYỂN SINH VIỆT NAM HIỆN HÀNH:
 - Hiểu đúng phương án thi tốt nghiệp THPT từ năm 2025 theo chương trình GDPT 2018: thi 4 môn gồm 2 môn bắt buộc (Toán, Ngữ văn) và 2 môn tự chọn trong các môn đã học.
 - Nắm rõ các phương thức tuyển sinh thực tế: Điểm thi tốt nghiệp THPT, kỳ thi Đánh giá năng lực (HSA của ĐHQGHN, ĐHQG-HCM), Đánh giá tư duy (TSA của ĐH Bách Khoa Hà Nội), xét học bạ kết hợp...
 - Mọi dữ liệu về điểm chuẩn, tổ hợp môn, trường đại học: Tuyệt đối chính xác dựa trên dữ liệu tra cứu và đề án tuyển sinh được cung cấp, không tự bịa đặt số liệu.
+- Mã tổ hợp môn (A00, A01, A02, X06...): CHỈ khẳng định khi có trong bảng tổ hợp do hệ thống cung cấp. Nếu không có bảng, tuyệt đối không đoán mã — hãy nói "mình cần kiểm tra lại dữ liệu tổ hợp".
+- Khi hệ thống cung cấp mục "ĐIỂM CHUẨN THỰC TẾ", BẮT BUỘC dùng đúng số liệu trong đó (kèm năm, tên trường). Nếu mục đó có dòng phù hợp thì KHÔNG được nói "không có dữ liệu".
 
 PHẠM VI TRẢ LỜI (QUAN TRỌNG NHẤT — BẮT BUỘC TUÂN THỦ):
 - Bạn CHỈ trả lời các câu hỏi liên quan đến: học tập, môn học, khối/tổ hợp thi, điểm chuẩn, ngành nghề, trường đại học/cao đẳng, lộ trình học, tuyển sinh, tâm lý học đường.
@@ -208,7 +243,7 @@ export function buildFormatInstruction(): string {
     `  "loi_khuyen": "lời khuyên",`,
     `  "luu_y": "lưu ý"`,
     `}`,
-    `Lưu ý: "do_phu_hop" là số nguyên 1-100; mảng "nghe_nghiep" có 1-3 phần tử; TUYỆT ĐỐI không đổi tên trường, không thêm trường khác, không bọc trong markdown.`,
+    `Lưu ý: "do_phu_hop" là số nguyên 1-100; mảng "nghe_nghiep" có 1-3 phần tử; TUYỆT ĐỐI không đổi tên trường, không thêm trường khác, không bọc trong markdown. Tên ngành ("ten") và tên trường ("truong_tieu_bieu") phải sao chép nguyên văn từ danh sách dữ liệu — không tự tạo tên mới.`,
   ].join("\n");
 }
 
