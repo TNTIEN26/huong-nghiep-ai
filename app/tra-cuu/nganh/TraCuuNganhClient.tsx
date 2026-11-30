@@ -39,7 +39,7 @@ const NGANH_NGHE = new Map(
 );
 
 const oNhap =
-  "w-full rounded-xl border border-stone-900/10 bg-[#F4F8FE] px-4 py-3 text-[15px] text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-blue-500/60";
+  "w-full rounded-xl border border-line bg-bg px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-muted focus:border-brown/60";
 
 function norm(s: string): string {
   return String(s || "")
@@ -92,13 +92,13 @@ export default function TraCuuNganhClient({
   }
 
   return (
-    <div className="relative z-10 flex min-h-screen flex-col text-stone-900">
+    <div className="relative z-10 flex min-h-screen flex-col bg-bg text-ink">
       <SiteNav active="tra-cuu" />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-10 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Tra cứu</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brown">Tra cứu</p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Tra cứu ngành học</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-500">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           {DS.length} ngành theo dữ liệu tuyển sinh 2026 (dùng điểm 2025 khi ngành chưa công bố 2026). Xem ngành nào có bao nhiêu trường đào tạo,
           điểm chuẩn từ đâu đến đâu và xét tuyển bằng tổ hợp nào.
         </p>

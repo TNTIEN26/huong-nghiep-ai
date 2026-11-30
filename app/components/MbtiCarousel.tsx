@@ -43,9 +43,11 @@ export default function MbtiCarousel() {
         type="button"
         aria-label="Xem nhóm tính cách trước"
         onClick={() => cuon(-1)}
-        className="absolute -left-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-stone-900/10 bg-white text-xl font-bold text-stone-600 shadow-sm transition hover:border-blue-300 hover:text-blue-700 sm:-left-3"
+        className="absolute -left-1 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-stone-900/10 bg-[#FDFCF9] text-stone-700 shadow-sm transition hover:border-blue-500 hover:text-blue-700 sm:-left-3"
       >
-        ‹
+        <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
       </button>
 
       <div
@@ -86,9 +88,11 @@ export default function MbtiCarousel() {
         type="button"
         aria-label="Xem nhóm tính cách tiếp theo"
         onClick={() => cuon(1)}
-        className="absolute -right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-stone-900/10 bg-white text-xl font-bold text-stone-600 shadow-sm transition:hover:border-blue-300 hover:text-blue-700 sm:-right-3"
+        className="absolute -right-1 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-stone-900/10 bg-[#FDFCF9] text-stone-700 shadow-sm transition hover:border-blue-500 hover:text-blue-700 sm:-right-3"
       >
-        ›
+        <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
       </button>
 
       <div className="mt-4 flex flex-wrap justify-center gap-1.5">
@@ -97,9 +101,12 @@ export default function MbtiCarousel() {
             key={t.code}
             type="button"
             aria-label={`Xem ${t.code} — ${t.ten}`}
+            aria-current={index === active ? "true" : undefined}
             onClick={() => den(index)}
-            className={`h-2 rounded-full transition-all ${index === active ? "w-5 bg-blue-600" : "w-2 bg-stone-300 hover:bg-stone-400"}`}
-          />
+            className="-m-2 flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-stone-900/5"
+          >
+            <span className={`block h-2 rounded-full transition-all ${index === active ? "w-5 bg-blue-600" : "w-2 bg-stone-300"}`} />
+          </button>
         ))}
       </div>
     </div>

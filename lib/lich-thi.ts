@@ -16,8 +16,8 @@ export const LICH_THI_2027: LichThiMon[] = [
   { mon: "Bài thi tự chọn thứ hai", ngay: "12/06/2027", gio: "10:30", at: new Date(2027, 5, 12, 10, 30).getTime() },
 ];
 
-/** Số ngày còn lại tới môn thi đầu tiên (làm tròn lên, tối thiểu 0). */
+/** Số ngày trọn vẹn còn lại tới môn thi đầu tiên (tối thiểu 0). */
 export function soNgayConLai(now: number): number {
   const dauTien = Math.min(...LICH_THI_2027.map((m) => m.at));
-  return Math.max(0, Math.ceil((dauTien - now) / 86_400_000));
+  return Math.max(0, Math.floor((dauTien - now) / 86_400_000));
 }

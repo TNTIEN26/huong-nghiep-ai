@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Manrope } from "next/font/google";
-import "katex/dist/katex.min.css";
+import { Be_Vietnam_Pro, Archivo, Patrick_Hand } from "next/font/google";
 import "./globals.css";
-import FloatingSupplies from "./components/FloatingSupplies";
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+const beVietnam = Be_Vietnam_Pro({
+  variable: "--font-be-vietnam-pro",
   subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin", "vietnamese"],
+  display: "swap",
+});
+
+const patrickHand = Patrick_Hand({
+  variable: "--font-patrick-hand",
+  subsets: ["latin", "vietnamese"],
+  weight: "400",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -22,11 +30,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${manrope.variable} ${bricolage.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
-        <FloatingSupplies />
-        {children}
-      </body>
+    <html
+      lang="vi"
+      data-scroll-behavior="smooth"
+      className={`${beVietnam.variable} ${archivo.variable} ${patrickHand.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

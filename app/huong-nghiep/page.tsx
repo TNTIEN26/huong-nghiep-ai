@@ -4,7 +4,7 @@ import SiteNav from "../components/SiteNav";
 
 export default function HuongNghiepPage() {
   return (
-    <div className="relative z-10 flex min-h-dvh flex-col text-stone-900">
+    <div className="relative z-10 flex min-h-dvh flex-col bg-bg text-ink">
       <SiteNav active="huong-nghiep" />
 
       <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 py-3 sm:px-8 sm:py-4">

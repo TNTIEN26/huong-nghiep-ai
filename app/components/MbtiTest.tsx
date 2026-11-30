@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { MbtiDiem, MbtiKetQua, MbtiPole, MbtiType } from "@/lib/mbti";
 import { MBTI_QUESTIONS, MBTI_TYPE_MAP, tinhMbti } from "@/lib/mbti";
@@ -197,7 +197,50 @@ function ChiTietType({
   );
 }
 
-export default function MbtiTest({ initialType }: { initialType?: string }) {
+// Biểu tượng vẽ bằng nét, không dùng emoji làm icon.
+export function LoiKhuyenIcon({ loai }: { loai: 1 | 2 | 3 }) {
+  const props = {
+    "aria-hidden": true,
+    viewBox: "0 0 24 24",
+    className: "h-7 w-7 text-blue-700",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.7,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  if (loai === 1) {
+    return (
+      <svg {...props}>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </svg>
+    );
+  }
+  if (loai === 2) {
+    return (
+      <svg {...props}>
+        <rect x="4" y="3" width="16" height="18" rx="1" />
+        <path d="M9 8h6M9 12h6M9 16h4" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...props}>
+      <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+      <path d="M20 5v6h-6" />
+    </svg>
+  );
+}
+
+export default function MbtiTest({
+  initialType,
+  autoStart = false,
+}: {
+  initialType?: string;
+  /** Trang chủ đã trả lời câu 1: vào thẳng bài làm và giữ câu trả lời đó. */
+  autoStart?: boolean;
+}) {
   const router = useRouter();
   const [view, setView] = useState<View>("gioi-thieu");
   const [current, setCurrent] = useState(0);
@@ -206,12 +249,36 @@ export default function MbtiTest({ initialType }: { initialType?: string }) {
   );
   const [ketQua, setKetQua] = useState<MbtiKetQua | null>(null);
   const [lichSu, setLichSu] = useState<MbtiLichSuItem[]>([]);
+  // StrictMode chạy effect hai lần ở dev: chỉ xử lý "vào thẳng bài" một lần,
+  // nếu không lần thứ hai sẽ đọc sessionStorage đã xoá và quay về câu 1.
+  const daXuLyBatDau = useRef(false);
 
   const typeParam = (initialType ?? "").toUpperCase();
   const xemType = typeParam && MBTI_TYPE_MAP[typeParam] ? MBTI_TYPE_MAP[typeParam] : null;
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- khôi phục localStorage sau mount, tránh hydration mismatch */
+    if (autoStart) {
+      if (daXuLyBatDau.current) return;
+      daXuLyBatDau.current = true;
+      let cau1: MbtiPole | null = null;
+      try {
+        const raw = sessionStorage.getItem("cudau-mbti-cau1");
+        if (raw && POLES.includes(raw as MbtiPole)) cau1 = raw as MbtiPole;
+        sessionStorage.removeItem("cudau-mbti-cau1");
+      } catch {
+        // Trình duyệt chặn sessionStorage: vẫn bắt đầu từ câu 1.
+      }
+      const tiep = Array(SO_CAU).fill(null) as (MbtiPole | null)[];
+      if (cau1) tiep[0] = cau1;
+      setAnswers(tiep);
+      setCurrent(cau1 ? 1 : 0);
+      setKetQua(null);
+      setView("lam-bai");
+      setLichSu(docLichSu());
+      return;
+    }
+
+    daXuLyBatDau.current = false;
     const daLuu = docMbtiDaLuu();
     if (daLuu) {
       setAnswers(daLuu.traLoi);
@@ -219,8 +286,7 @@ export default function MbtiTest({ initialType }: { initialType?: string }) {
       setView("ket-qua");
     }
     setLichSu(docLichSu());
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+  }, [autoStart]);
 
   const tiLe = useMemo(() => {
     if (!ketQua) return [];
@@ -370,7 +436,7 @@ export default function MbtiTest({ initialType }: { initialType?: string }) {
                 className={`flex items-start gap-3 rounded-xl border px-4 py-3.5 text-left transition ${
                   daChon === opt.pole
                     ? "border-blue-600 bg-blue-50 text-stone-900"
-                    : "border-stone-900/10 bg-[#F4F8FE] text-stone-700 hover:border-blue-300 hover:bg-blue-50/60"
+                    : "border-stone-900/10 bg-paper-light text-stone-700 hover:border-blue-300 hover:bg-blue-50/60"
                 }`}
               >
                 <span
@@ -410,10 +476,7 @@ export default function MbtiTest({ initialType }: { initialType?: string }) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
         <section className="overflow-hidden rounded-2xl border border-stone-900/10 bg-white shadow-sm">
-          <div
-            className="p-6 text-white sm:p-8"
-            style={{ backgroundImage: `linear-gradient(135deg, ${t.mau[0]}, ${t.mau[1]})` }}
-          >
+          <div className="bg-ink p-6 text-white sm:p-8">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/75">
               {t.nhom}
             </p>
@@ -449,13 +512,13 @@ export default function MbtiTest({ initialType }: { initialType?: string }) {
                       <span className={chonTrai ? "text-blue-700" : "text-stone-400"}>
                         {d.nhanTrai} · {d.pct}%
                       </span>
-                      <span className={!chonTrai ? "text-emerald-600" : "text-stone-400"}>
+                      <span className={!chonTrai ? "text-school-red" : "text-stone-400"}>
                         {d.nhanPhai} · {100 - d.pct}%
                       </span>
                     </div>
                     <div className="mt-1.5 flex h-2.5 overflow-hidden rounded-full bg-stone-100">
                       <div className="h-full bg-blue-600" style={{ width: `${d.pct}%` }} />
-                      <div className="h-full flex-1 bg-emerald-500" />
+                      <div className="h-full flex-1 bg-school-red" />
                     </div>
                     <p className="mt-1 text-center text-[10px] font-semibold uppercase tracking-wide text-stone-400">
                       {d.ten}
@@ -607,17 +670,17 @@ export default function MbtiTest({ initialType }: { initialType?: string }) {
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
           {[
             {
-              icon: "🌤️",
+              loai: 1 as const,
               ten: "Tâm trạng ổn định",
               moTa: "Kết quả phụ thuộc nhiều vào cảm xúc. Hãy làm khi bạn đang bình ổn nhất, không quá vui hay quá buồn.",
             },
             {
-              icon: "🪞",
+              loai: 2 as const,
               ten: "Trung thực tuyệt đối",
               moTa: "Phân biệt rõ giữa con người hiện tại và người bạn muốn trở thành. Đừng để áp lực bên ngoài chi phối.",
             },
             {
-              icon: "🔄",
+              loai: 3 as const,
               ten: "Kiểm tra định kỳ",
               moTa: "Con người thay đổi theo thời gian. Hãy làm lại trắc nghiệm ở các giai đoạn khác nhau để cập nhật.",
             },
@@ -626,9 +689,7 @@ export default function MbtiTest({ initialType }: { initialType?: string }) {
               key={c.ten}
               className="rounded-2xl border border-stone-900/10 bg-white p-5 shadow-sm"
             >
-              <span aria-hidden className="text-2xl">
-                {c.icon}
-              </span>
+              <LoiKhuyenIcon loai={c.loai} />
               <h3 className="mt-2 font-display text-base font-extrabold tracking-tight">{c.ten}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-stone-500">{c.moTa}</p>
             </div>

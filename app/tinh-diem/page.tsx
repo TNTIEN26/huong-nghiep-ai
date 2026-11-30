@@ -107,12 +107,12 @@ function parseDiem(v: string, max = 10): number | null {
 }
 
 const oNhap =
-  "w-full rounded-xl border border-stone-900/10 bg-[#F4F8FE] px-4 py-3 text-[15px] text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-blue-500/60";
+  "w-full rounded-xl border border-line bg-bg px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-muted focus:border-brown/60";
 
 function Nhan({ ten, children }: { ten: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-stone-700">{ten}</span>
+      <span className="mb-1.5 block text-sm font-semibold text-brown">{ten}</span>
       {children}
     </label>
   );
@@ -120,17 +120,17 @@ function Nhan({ ten, children }: { ten: string; children: React.ReactNode }) {
 
 function KetQua({ tieuDe, so, nhanXet }: { tieuDe: string; so: string; nhanXet: string }) {
   return (
-    <div className="mt-6 rounded-2xl border border-stone-900/10 bg-[#F4F8FE] p-6 text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">{tieuDe}</p>
-            <p className="mt-2 text-5xl font-black tabular-nums text-blue-700">{so}</p>
-      <p className="mt-3 text-sm font-bold text-stone-900">{nhanXet}</p>
+    <div className="mt-6 rounded-2xl border border-line bg-bg p-6 text-center">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{tieuDe}</p>
+            <p className="mt-2 text-5xl font-black tabular-nums text-brown">{so}</p>
+      <p className="mt-3 text-sm font-bold text-ink">{nhanXet}</p>
     </div>
   );
 }
 
 /* ---------- MỤC 1: HỌC BẠ ---------- */
 const oDiem =
-  "h-11 w-full min-w-0 rounded-lg border border-stone-900/20 bg-white px-1 text-center text-base font-semibold tabular-nums text-stone-900 outline-none transition placeholder:font-normal placeholder:text-stone-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
+  "h-11 w-full min-w-0 rounded-lg border border-line bg-bg px-1 text-center text-base font-semibold tabular-nums text-ink outline-none transition placeholder:font-normal placeholder:text-muted focus:border-brown focus:ring-2 focus:ring-brown/20";
 
 function MucHocBa({
   bang,
@@ -202,21 +202,21 @@ function MucHocBa({
               aria-pressed={pt === x.id}
               className={`flex min-h-[3.25rem] items-center justify-center rounded-xl px-2.5 py-2 text-center text-[13.5px] font-bold leading-snug transition sm:text-sm ${
                 pt === x.id
-                  ? "bg-blue-600 text-white"
-                  : "border border-stone-900/10 bg-white text-stone-600 hover:border-stone-900/25"
+                  ? "bg-brown text-white"
+                  : "border border-line bg-bg text-muted hover:border-ink hover:text-ink"
               }`}
             >
               {x.ten}
             </button>
           ))}
         </div>
-        <p className="mt-2.5 rounded-lg bg-blue-50 px-3 py-2 text-[13px] leading-relaxed text-blue-900">{phuongThuc.ghiChu}</p>
+        <p className="mt-2.5 rounded-lg bg-bg px-3 py-2 text-[13px] leading-relaxed text-ink">{phuongThuc.ghiChu}</p>
 
-        <div className="mt-4 overflow-hidden rounded-xl border border-stone-900/10">
+        <div className="mt-4 overflow-hidden rounded-xl border border-line">
           <table className="w-full table-fixed border-collapse text-sm">
             <thead>
-              <tr className="bg-stone-900 text-[#F4F8FE]">
-                <th className="w-[30%] bg-stone-900 px-3 py-2.5 text-left text-[13px] font-bold sm:w-40 sm:text-sm">Môn học</th>
+              <tr className="bg-ink text-bg">
+                <th className="w-[30%] bg-ink px-3 py-2.5 text-left text-[13px] font-bold sm:w-40 sm:text-sm">Môn học</th>
                 {cot.map((c) => (
                   <th key={c} className="px-1 py-2.5 text-center text-[12.5px] font-bold leading-tight sm:text-sm">
                     {NHAN_COT[c]}
@@ -243,7 +243,7 @@ function MucHocBa({
                         inputMode="decimal"
                         placeholder="0.00"
                         aria-label={`${mon} – ${NHAN_COT[c]}`}
-                        className={oDiem}
+                        className="h-11 w-full min-w-0 rounded-lg border border-line bg-bg text-ink outline-none transition placeholder:font-normal placeholder:text-muted focus:border-brown focus:ring-2 focus:ring-brown/20"
                       />
                     </td>
                   ))}
@@ -261,8 +261,8 @@ function MucHocBa({
       </div>
 
       <aside className="h-fit xl:sticky xl:top-24">
-        <div className="rounded-xl border border-stone-900/10 bg-[#F4F8FE] p-4">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-stone-500">Kết quả xét học bạ</p>
+        <div className="rounded-xl border-border-line bg-bg p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Kết quả xét học bạ</p>
 
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
             <Nhan ten="Điểm ưu tiên (Ư.T, nếu có)">
@@ -340,8 +340,8 @@ function MucHocBa({
             )}
           </div>
 
-          <div className="mt-5 border-t border-stone-900/10 pt-3">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-stone-500">
+          <div className="mt-5 border-t border-line pt-3">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
               Điểm theo tổ hợp {toHop.length > 0 && `(${toHop.length})`}
             </p>
             {toHop.length === 0 ? (
@@ -373,7 +373,7 @@ function MucHocBa({
             )}
           </div>
 
-          <p className="mt-3 text-[11px] leading-relaxed text-stone-500">
+          <p className="mt-3 text-[11px] leading-relaxed text-muted">
             Tổ hợp = tổng ĐTB 3 môn (thang 30). Cộng ưu tiên: dưới 22.5 cộng thẳng; từ 22.5 trở lên cộng
             [(tối đa − tổng)/7.5] × Ư.T. Kết quả tham khảo.
           </p>
@@ -1009,28 +1009,28 @@ export default function TinhDiemPage() {
     : "";
 
   return (
-    <div className="relative z-10 flex min-h-screen flex-col text-stone-900">
+    <div className="relative z-10 flex min-h-screen flex-col bg-bg text-ink">
       <SiteNav active="tinh-diem" />
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-3 py-6 sm:px-8 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-blue-700">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-brown">
               Công cụ tính điểm
             </p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Tính điểm</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-500">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
               Làm theo thứ tự 3 bước bên dưới. Kết quả chỉ mang tính tham khảo.
             </p>
           </div>
-          <p className="hidden text-xs font-semibold text-stone-400 sm:block">
+          <p className="hidden text-xs font-semibold text-muted sm:block">
             Thang điểm 10 · 0–30
           </p>
         </div>
 
         <nav
           aria-label="Danh mục tính điểm"
-          className="mt-5 rounded-xl md:sticky md:top-[68px] md:z-30 md:mt-7 border border-stone-900/10 bg-white/90 p-1.5 shadow-[0_12px_30px_-24px_rgba(15,99,240,0.5)] backdrop-blur"
+          className="mt-5 rounded-xl md:sticky md:top-[68px] md:z-30 md:mt-7 border border-line bg-surface p-1.5"
         >
           <div className="grid grid-cols-3 gap-1.5">
             {DANH_MUC.map((d) => (

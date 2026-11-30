@@ -4,8 +4,6 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { LICH_THI_2027 } from "@/lib/lich-thi";
 
-// Lịch DỰ KIẾN kỳ thi tốt nghiệp THPT 2027 — lấy từ lib/lich-thi (dùng chung
-// với trang chủ). Lịch chính thức chờ Bộ GD&ĐT công bố.
 const lichThi = LICH_THI_2027;
 
 function pad(n: number) {
@@ -13,9 +11,6 @@ function pad(n: number) {
 }
 
 export default function ExamCountdown() {
-  // Cờ "đã mount ở client": server và lần render đầu của client đều thấy
-  // false nên HTML giống nhau 100%, tránh lỗi hydration do Date.now()
-  // mỗi bên một khác. Số thật chỉ hiện sau khi mount xong.
   const daMount = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -29,12 +24,8 @@ export default function ExamCountdown() {
     return () => clearInterval(id);
   }, []);
 
-  // Trước khi mount: dùng mốc cố định (0) nên mọi chữ số đều xác định,
-  // ô số hiện "--" thay vì số nhảy.
   const t = daMount ? now : 0;
-  // Mốc sắp tới gần nhất (tự động)
   const sapToi = lichThi.find((m) => t < m.at) ?? null;
-  // Môn đang hiển thị: ưu tiên môn người dùng bấm chọn, nếu chưa chọn thì theo mốc sắp tới
   const dangXem = lichThi.find((m) => m.mon === chon) ?? sapToi ?? lichThi[0];
   const daThiXong = daMount && dangXem.at <= now;
   const diff = daMount ? Math.max(0, dangXem.at - now) : 0;
@@ -44,69 +35,68 @@ export default function ExamCountdown() {
   const phut = Math.floor((diff % 3_600_000) / 60_000);
   const giay = Math.floor((diff % 60_000) / 1000);
 
-  const o: [string, string][] =
-    !daMount
-      ? [
-          ["---", "Ngày"],
-          ["--", "Giờ"],
-          ["--", "Phút"],
-          ["--", "Giây"],
-        ]
-      : [
-          [String(ngay).padStart(3, "0"), "Ngày"],
-          [pad(gio), "Giờ"],
-          [pad(phut), "Phút"],
-          [pad(giay), "Giây"],
-        ];
+  const o: [string, string][] = !daMount
+    ? [
+        ["---", "Ngày"],
+        ["--", "Giờ"],
+        ["--", "Phút"],
+        ["--", "Giây"],
+      ]
+    : [
+        [String(ngay).padStart(3, "0"), "Ngày"],
+        [pad(gio), "Giờ"],
+        [pad(phut), "Phút"],
+        [pad(giay), "Giây"],
+      ];
 
   return (
-    <section aria-label="Đếm ngược kỳ thi" className="w-full rounded-[2rem] border border-stone-900/10 bg-white p-8 shadow-[0_30px_80px_-40px_rgba(37,99,235,0.45)] sm:p-14 xl:p-20">
-      <div className="grid items-start gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-        {/* Trái: tiêu đề + đếm ngược */}
+    <section aria-label="Đếm ngược kỳ thi" className="w-full">
+      <div className="grid items-start gap-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
         <div>
-          <h2 className="text-3xl font-extrabold leading-snug tracking-tight sm:text-4xl xl:text-5xl">
+          <h3 className="font-display text-[1.25rem] font-extrabold leading-snug tracking-[-0.01em] text-ink sm:text-[1.45rem]">
             Thời gian dự kiến thi tốt nghiệp THPT 2027
-          </h2>
-          <p className="mt-3 text-[15px] text-stone-500">
+          </h3>
+          <p className="mt-2 text-[13px] text-muted">
             {daThiXong ? (
               <>
-                <span className="font-bold text-stone-900">{dangXem.mon}</span> đã kết thúc.
+                <span className="font-bold text-ink">{dangXem.mon}</span> đã kết thúc.
               </>
             ) : (
               <>
-                Thời gian còn lại:{" "}
-                <span className="font-bold text-blue-700">{dangXem.mon}</span>
+                Thời gian còn lại: <span className="font-bold text-brown">{dangXem.mon}</span>
               </>
             )}
           </p>
 
-          {/* 4 ô bằng kích thước nhau */}
-          <div className="mt-8 grid grid-cols-4 gap-2 sm:gap-5">
-            {o.map(([so, label]) => (
-              <div key={label} className="min-w-0 text-center">
-                <div className="flex min-h-[8rem] items-center justify-center overflow-hidden rounded-2xl bg-stone-900 px-1 py-8 sm:min-h-[11rem] sm:py-10">
-                  <p className="whitespace-nowrap font-display text-3xl font-black tabular-nums leading-none tracking-tighter text-[#F4F8FE] md:text-4xl xl:text-5xl">
-                    {so}
-                  </p>
-                </div>
-                <p className="mt-2.5 text-sm font-semibold text-stone-500">{label}</p>
+          <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-[14px] border border-line bg-surface min-[420px]:grid-cols-4">
+            {o.map(([so, label], i) => (
+              <div
+                key={label}
+                className={`px-1 py-4 text-center sm:py-6 ${i > 0 ? "border-l border-line" : ""} ${i > 1 ? "max-[419px]:border-t max-[419px]:border-line" : ""}`}
+              >
+                <p className="so-bang whitespace-nowrap font-display text-[clamp(1.75rem,4vw,2.6rem)] font-black leading-none tracking-[-0.04em] text-ink">
+                  {so}
+                </p>
+                <p className="sk-hand mt-2 text-[15px] leading-none text-brown">{label}</p>
               </div>
             ))}
           </div>
 
-          <p className="mt-6 text-xs leading-relaxed text-stone-500">
-            Lịch trên là dự kiến theo khung các năm gần đây. Lịch chính thức chờ Bộ Giáo dục
-            và Đào tạo công bố.
+          <p className="mt-4 text-[12px] leading-relaxed text-muted">
+            Lịch trên là dự kiến theo khung các năm gần đây. Lịch chính thức chờ Bộ Giáo dục và Đào
+            tạo công bố.
           </p>
         </div>
 
-        {/* Phải: lịch thi tổng quan — bấm vào từng môn để xem đếm ngược riêng */}
-        <div className="rounded-2xl border border-stone-900/10 bg-[#F4F8FE] p-5 sm:p-7">
-          <p className="px-1 pb-1 text-base font-bold">Lịch thi tổng quan 2027</p>
-          <p className="px-1 pb-3 text-xs text-stone-500">
-            Bấm vào từng môn để xem đếm ngược riêng.
-          </p>
-          <ul className="space-y-3">
+        <div>
+          <div className="flex items-baseline justify-between gap-3 border-b-2 border-ink pb-2">
+            <p className="font-display text-[16px] font-extrabold tracking-[-0.01em] text-ink">
+              Lịch thi tổng quan 2027
+            </p>
+            <p className="sk-hand text-[15px] leading-none text-brown">bấm để xem riêng</p>
+          </div>
+
+          <ul>
             {lichThi.map((m) => {
               const active = dangXem.mon === m.mon;
               const quaRoi = daMount && m.at <= now;
@@ -116,28 +106,30 @@ export default function ExamCountdown() {
                     type="button"
                     onClick={() => setChon(m.mon)}
                     aria-pressed={active}
-                    className={`block w-full rounded-xl border px-5 py-4 text-left transition hover:shadow-[0_0_24px_-8px_rgba(37,99,235,0.4)] focus-visible:outline-none focus-visible:shadow-[0_0_24px_-8px_rgba(37,99,235,0.4)] ${
-                      active
-                        ? "border-blue-600 bg-blue-600 text-white shadow-[0_0_24px_-10px_rgba(37,99,235,0.6)]"
-                        : "border-stone-900/10 bg-white text-stone-700 hover:border-blue-400/60"
+                    className={`grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-l-4 border-line px-3 py-3 text-left transition ${
+                      active ? "border-l-brown bg-surface" : "border-l-transparent hover:bg-surface"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-bold">{m.mon}</p>
-                      {active && (
-                        <span className="shrink-0 rounded-md border border-white/40 px-2.5 py-1 text-[11px] font-bold">
-                          {quaRoi ? "Đã kết thúc" : "Đang đếm ngược"}
-                        </span>
-                      )}
-                    </div>
-                    <p className={`mt-1 text-[13px] ${active ? "text-blue-100" : "text-stone-500"}`}>
-                      {m.ngay} · {m.gio}
-                    </p>
+                    <span className="text-[11px] font-medium uppercase leading-tight text-muted">
+                      {m.ngay}
+                      <br />
+                      {m.gio}
+                    </span>
+                    <span className="min-w-0 text-[13px] font-bold leading-snug text-ink">
+                      {m.mon}
+                    </span>
+                    <span className={`sk-hand text-right text-[14px] leading-none ${active ? "text-brown" : "text-muted"}`}>
+                      {active ? (quaRoi ? "đã xong" : "đang đếm") : ""}
+                    </span>
                   </button>
                 </li>
               );
             })}
           </ul>
+
+          <p className="mt-3 text-[12px] leading-relaxed text-muted">
+            Mốc giờ là giờ dự kiến. Ngày thi có thể thay đổi khi Bộ công bố lịch chính thức.
+          </p>
         </div>
       </div>
     </section>
