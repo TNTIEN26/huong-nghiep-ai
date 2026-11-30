@@ -1012,6 +1012,18 @@ export default function TinhDiemPage() {
     <div className="relative z-10 flex min-h-screen flex-col bg-bg text-ink">
       <SiteNav active="tinh-diem" />
 
+      {/* băng keo dán trên trên cùng */}
+      <span aria-hidden className="absolute -top-3 left-1/2 -translate-x-1/2 h-6 w-32 rounded-[3px] border border-ink/15 bg-mustard/70" />
+      <span aria-hidden className="absolute -top-3 right-1/2 -translate-x-1/2 h-6 w-24 rotate-6 rounded-[3px] border border-ink/15 bg-pink/60" />
+
+      {/* chấm tròn mờ theo chân */}
+      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 grid grid-cols-2 gap-2 opacity-20 text-brown">
+        <span className="text-[20px]">🍎</span>
+        <span className="text-[20px]">📓</span>
+        <span className="text-[20px]">✎</span>
+        <span className="text-[20px]">⭐</span>
+      </div>
+
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-3 py-6 sm:px-8 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
           <div>
@@ -1026,6 +1038,20 @@ export default function TinhDiemPage() {
           <p className="sk-hand hidden text-[15px] leading-none text-muted sm:block">
             thang 10 · 0–30
           </p>
+        </div>
+
+        {/* chú mềm theo chân */}
+        <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex gap-2 text-[12px] text-brown opacity-60">
+          <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4">
+            <path d="M2 4h4c.9 0 1.5.7 1.5 1.5v5h-3v4h-2v-4h-3v5c0 .9-.7 1.5-1.5 1.5H5c-.9 0-1.5-.7-1.5-1.5V8c0-.9.7-1.5 1.5-1.5h1c.7 0 1.5.6 1.5 1.5v4h3v-4h2v4h3c.7 0 1.5-.6 1.5-1.5v-5c0-.9-.7-1.5-1.5-1.5zM2 8h4v5H2V8zm4-1c.6 0 1 .4 1 1v5c0 .6-.4 1-1 1h-2v-4h2zM2 13h4v5H2v-5zm4-5c.6 0 1 .4 1 1v5c0 .6-.4 1-1 1h-2v-4h2z" />
+          </svg>
+          <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4 rotate-180">
+            <path d="M2 4h4c.9 0 1.5.7 1.5 1.5v5h-3v4h-2v-4h-3v5c0 .9-.7 1.5-1.5 1.5H5c-.9 0-1.5-.7-1.5-1.5V8c0-.9.7-1.5 1.5-1.5h1c.7 0 1.5.6 1.5 1.5v4h3v-4h2v4h3c.7 0 1.5-.6 1.5-1.5v-5c0-.9-.7-1.5-1.5-1.5h1c.7 0 1.5.6 1.5 1.5v-4h-3v4h-2v-4h-3V8c0-.9.7-1.5 1.5-1.5zM2 9h4v5H2V9zm4-1c.6 0 1 .4 1 1v5c0 .6-.4 1-1 1h-2v-4h2zM2 14h4v5H2v-5z" />
+          </svg>
+          <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4">
+            <path d="M2 4h4c.9 0 1.5.7 1.5 1.5v5h-3v4h-2v-4h-3v5c0 .9-.7 1.5-1.5 1.5H5c-.9 0-1.5-.7-1.5-1.5V8c0-.9.7-1.5 1.5-1.5h1c.7 0 1.5.6 1.5 1.5v4h3v-4h2v4h3c.7 0 1.5-.6 1.5-1.5v-5c0-.9-.7-1.5-1.5-1.5h1c.7 0 1.5.6 1.5 1.5v-4h-3v4h-2v-4h-3V9c0-.9.7-1.5 1.5-1.5zM2 10h4v5H2V10zm4-1c.6 0 1 .4 1 1v5c0 .6-.4 1-1 1h-2v-4h2z" />
+          </svg>
+          ghi chó tham khảo
         </div>
 
         <nav
