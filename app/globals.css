@@ -1,75 +1,79 @@
 @import "tailwindcss";
 
 :root {
-  /* Cute Sketchnote — giấy ấm, mực đậm, vàng highlight, 3 màu phụ */
-  --background: #faf7ef;
-  --foreground: #292d35;
-  --surface: #fffdf8;
-  --ink: #292d35;
-  --brown: #795b45;
-  --yellow: #f4d36e;
-  --blue: #8eadd0;
-  --green: #a8be9b;
-  --coral: #e99a85;
-  --muted: #6e6a63;
-  --line: #dcd6c8;
+  /* Cute Sketchnote — giấy ấm, serif ấm, sơ đồ tay, không AI */
+  --background: #f7f0e4;
+  --foreground: #3a3128;
+  --paper: #f7f0e4;
+  --paper-2: #faf5ec;
+  --surface: #fffdf7;
+  --ink: #3a3128;
+  --muted: #6f6558;
+  --terracotta: #c97b5a;
+  --mustard: #e8b84b;
+  --sage: #9db08a;
+  --whale: #7b8fc7;
+  --pink: #e9b7bd;
+  --line: #d9cdbb;
+  --accent: #c97b5a;
 }
 
 @theme {
-  /* Alias cũ vẫn được giữ để các route chức năng tự đồng bộ màu */
-  --color-blue-50: #f2f6fa;
-  --color-blue-100: #e2ecf6;
-  --color-blue-200: #cbdced;
-  --color-blue-300: #adc6e0;
-  --color-blue-400: #8eadd0;
-  --color-blue-500: #6f92ba;
-  --color-blue-600: #795b45;
-  --color-blue-700: #5e4635;
-  --color-blue-800: #47352a;
-  --color-blue-900: #32261f;
+  /* Alias cho các route chức năng dùng màu cũ */
+  --color-blue-50: #fdf7ef;
+  --color-blue-100: #f8e9dc;
+  --color-blue-200: #f0d2bd;
+  --color-blue-300: #e7b99b;
+  --color-blue-400: #c97b5a;
+  --color-blue-500: #b56a4c;
+  --color-blue-600: #9d563c;
+  --color-blue-700: #7d4530;
+  --color-blue-800: #5e3425;
+  --color-blue-900: #42261c;
 
-  --color-stone-50: #fffdf8;
-  --color-stone-100: #faf7ef;
-  --color-stone-200: #ece6d9;
-  --color-stone-300: #dcd6c8;
-  --color-stone-400: #a49e92;
-  --color-stone-500: #6e6a63;
-  --color-stone-600: #565249;
-  --color-stone-700: #403c35;
-  --color-stone-800: #292d35;
-  --color-stone-900: #292d35;
+  --color-stone-50: #fffdf7;
+  --color-stone-100: #faf5ec;
+  --color-stone-200: #f0e8dc;
+  --color-stone-300: #d9cdbb;
+  --color-stone-400: #a89b89;
+  --color-stone-500: #6f6558;
+  --color-stone-600: #5a5145;
+  --color-stone-700: #463f36;
+  --color-stone-800: #3a3128;
+  --color-stone-900: #3a3128;
 
-  --color-bg: #faf7ef;
-  --color-surface: #fffdf8;
-  --color-ink: #292d35;
-  --color-brown: #795b45;
-  --color-yellow: #f4d36e;
-  --color-blue: #8eadd0;
-  --color-green: #a8be9b;
-  --color-coral: #e99a85;
-  --color-muted: #6e6a63;
-  --color-line: #dcd6c8;
+  /* alias cho component cũ — đậm để chữ viết tay đạt contrast */
+  --color-brown: #9d563c;
+  --color-yellow: #a8791a;
+  --color-green: #3a7466;
+  --color-coral: #b26a4c;
+  --color-blue: #3f6f8f;
 
-  --radius-lg: 12px;
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
-  --radius-3xl: 22px;
+  --color-paper: #f7f0e4;
+  --color-paper-2: #faf5ec;
+  --color-surface: #fffdf7;
+  --color-ink: #3a3128;
+  --color-muted: #6f6558;
+  --color-terracotta: #9d563c;
+  --color-mustard: #8a6410;
+  --color-sage: #3a7466;
+  --color-whale: #3f6f8f;
+  --color-pink: #c98b93;
+  --color-line: #d9cdbb;
+  --color-bg: #f7f0e4;
+
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), "Arial Narrow", ui-sans-serif, sans-serif;
-  --font-hand: var(--font-patrick-hand), "Segoe Print", "Comic Sans MS", cursive;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), "Arial Narrow", ui-sans-serif, sans-serif;
-  --font-hand: var(--font-patrick-hand), "Segoe Print", "Comic Sans MS", cursive;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-hand: var(--font-patrick-hand), "Segoe Print", cursive;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -77,22 +81,25 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   line-height: 1.65;
-  -webkit-tap-highlight-color: rgba(121, 91, 69, 0.12);
+  text-wrap: pretty;
+  -webkit-tap-highlight-color: rgba(201, 123, 90, 0.14);
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-display), var(--font-be-vietnam-pro), ui-sans-serif, sans-serif;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
-::selection { background: var(--yellow); color: var(--ink); }
+::selection { background: var(--mustard); color: var(--ink); }
 
 :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--brown);
+  outline: 2px solid var(--terracotta);
   outline-offset: 3px;
 }
 
@@ -111,16 +118,13 @@ h1, h2, h3, h4 {
 
 .so-bang { font-variant-numeric: tabular-nums; }
 
-.khong-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
-.khong-scrollbar::-webkit-scrollbar { display: none; }
-
 /* ---------- Sketchnote primitives ---------- */
 
 .sk-hand {
-  font-family: var(--font-hand), "Segoe Print", "Comic Sans MS", cursive;
+  font-family: var(--font-hand), "Segoe Print", cursive;
 }
 
- /* Một dải vàng hơi lệch, chỉ dùng cho highlight có chủ đích */
+/* Highlight bằng bút dạ vàng, hơi lệch */
 .sk-highlight {
   position: relative;
   isolation: isolate;
@@ -132,14 +136,24 @@ h1, h2, h3, h4 {
   z-index: -1;
   left: -1.5%;
   right: -1.5%;
-  bottom: 0.02em;
-  height: 0.42em;
-  background: var(--yellow);
+  bottom: 0.05em;
+  height: 0.36em;
+  background: var(--mustard);
   border-radius: 255px 12px 225px 10px / 10px 225px 12px 255px;
   transform: rotate(-1.2deg);
+  opacity: 0.85;
 }
 
-/* Viền note hơi không均匀 — chỉ dùng cho note/speech, không dùng cho mọi card */
+/* Giấy kẻ ô nhẹ — chỉ cho sơ đồ tư duy */
+.sk-grid {
+  background-color: var(--paper-2);
+  background-image:
+    linear-gradient(to right, rgba(58,49,40,0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(58,49,40,0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Nét vẽ tay: viền không đều */
 .sk-note {
   background: var(--surface);
   border: 1.6px solid var(--ink);
@@ -149,12 +163,22 @@ h1, h2, h3, h4 {
 .sk-card {
   background: var(--surface);
   border: 1.5px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   transition: transform 0.18s ease, border-color 0.18s ease;
 }
-.sk-card:hover { transform: translateY(-2px); border-color: var(--ink); }
+.sk-card:hover { transform: translateY(-2px); border-color: var(--terracotta); }
 
-/* Bubble trả lời: nét tay nhưng vẫn tròn trịa */
+/* Pill nút/điều hướng */
+.sk-pill {
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.sk-pill:hover { transform: translateY(-2px); border-color: var(--terracotta); }
+.sk-pill:active { transform: translateY(0) scale(0.98); }
+
+/* Bubble trả lời */
 .sk-bubble {
   width: 20px;
   height: 20px;
@@ -164,19 +188,26 @@ h1, h2, h3, h4 {
   background: transparent;
   transition: background 0.16s ease;
 }
-.sk-bubble[data-filled="true"] { background: var(--brown); }
+.sk-bubble[data-filled="true"] { background: var(--terracotta); }
 
-/* Mascot: chớp mắt + bay nhẹ (dùng ở trang chat) */
+/* Hero entrance — 1 lần khi vào trang */
+@keyframes sk-vao {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sk-vao { animation: sk-vao 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes bob-nhe {
+  0%, 100% { transform: translateY(0) rotate(var(--xoay, 0deg)); }
+  50% { transform: translateY(-8px) rotate(var(--xoay, 0deg)); }
+}
+.bob-nhe { animation: bob-nhe 6s ease-in-out infinite; }
+
 @keyframes chop-mat {
   0%, 92%, 100% { transform: scaleY(1); }
   95%, 97% { transform: scaleY(0.08); }
 }
-@keyframes bob-nhe {
-  0%, 100% { transform: translateY(0) rotate(var(--xoay, 0deg)); }
-  50% { transform: translateY(-10px) rotate(var(--xoay, 0deg)); }
-}
 .mat-chop { transform-origin: center; animation: chop-mat 4.5s ease-in-out infinite; }
-.bob-nhe { animation: bob-nhe 6s ease-in-out infinite; }
 
 @keyframes spot-hien {
   from { opacity: 0; transform: translateY(8px); }
@@ -184,21 +215,7 @@ h1, h2, h3, h4 {
 }
 .spot-hien { animation: spot-hien 0.35s ease-out; }
 
-@keyframes marquee-chay {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee-chay { animation: marquee-chay 22s linear infinite; }
-
-/* Hero entrance — một lần khi vào trang */
-@keyframes sk-vao {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.sk-vao { animation: sk-vao 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.sk-vao-2 { animation: sk-vao 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
-
-/* ---------- Markdown trong khung chat (react-markdown) ---------- */
+/* ---------- Markdown trong khung chat ---------- */
 .chat-md > :first-child { margin-top: 0; }
 .chat-md > :last-child { margin-bottom: 0; }
 .chat-md p { margin-bottom: 0.5em; }
@@ -206,34 +223,30 @@ h1, h2, h3, h4 {
 .chat-md ul { list-style: disc; }
 .chat-md ol { list-style: decimal; }
 .chat-md li { margin: 0.15em 0; }
-.chat-md h1, .chat-md h2, .chat-md h3, .chat-md h4 { margin: 0.6em 0 0.25em; font-weight: 800; }
-.chat-md strong { font-weight: 800; color: #5e4635; }
-.chat-md em { font-style: italic; }
-.chat-md code { background: rgba(41, 45, 53, 0.07); border-radius: 0.35em; padding: 0.1em 0.35em; font-size: 0.85em; }
-.chat-md pre { background: #292d35; color: #fffdf8; border: 1px solid rgba(41, 45, 53, 0.2); border-radius: 0.4em; padding: 0.7em 0.9em; overflow-x: auto; font-size: 0.82em; }
+.chat-md h1, .chat-md h2, .chat-md h3, .chat-md h4 { margin: 0.6em 0 0.25em; font-weight: 700; }
+.chat-md strong { font-weight: 700; color: #7d4530; }
+.chat-md code { background: rgba(58, 49, 40, 0.07); border-radius: 0.35em; padding: 0.1em 0.35em; font-size: 0.85em; }
+.chat-md pre { background: #3a3128; color: #fffdf7; border-radius: 0.4em; padding: 0.7em 0.9em; overflow-x: auto; font-size: 0.82em; }
 .chat-md pre code { background: transparent; padding: 0; }
-.chat-md a { color: #795b45; text-decoration: underline; text-underline-offset: 2px; }
-.chat-md blockquote { border-left: 3px solid rgba(121, 91, 69, 0.35); padding-left: 0.7em; margin: 0.4em 0; color: #565249; }
+.chat-md a { color: #9d563c; text-decoration: underline; text-underline-offset: 2px; }
+.chat-md blockquote { border-left: 3px solid rgba(201, 123, 90, 0.4); padding-left: 0.7em; margin: 0.4em 0; color: #5a5145; }
 .chat-md table { border-collapse: collapse; font-size: 0.85em; margin: 0.4em 0; }
-.chat-md th, .chat-md td { border: 1px solid rgba(41, 45, 53, 0.18); padding: 0.3em 0.6em; }
-.chat-md hr { border: 0; border-top: 1px solid rgba(41, 45, 53, 0.15); margin: 0.6em 0; }
+.chat-md th, .chat-md td { border: 1px solid rgba(58, 49, 40, 0.18); padding: 0.3em 0.6em; }
+.chat-md hr { border: 0; border-top: 1px solid rgba(58, 49, 40, 0.15); margin: 0.6em 0; }
 .chat-md .katex { font-size: 1.05em; }
 .chat-md .katex-display { margin: 0.5em 0; overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
 
-/* ---------- Nội dung đề án tuyển sinh (HTML cao từ hocmai) ---------- */
-.de-an-noi-dung { font-size: 15px; line-height: 1.7; color: #292d35; overflow-wrap: anywhere; }
+/* ---------- Nội dung đề án tuyển sinh ---------- */
+.de-an-noi-dung { font-size: 15px; line-height: 1.7; color: #3a3128; overflow-wrap: anywhere; }
 .de-an-noi-dung > :first-child { margin-top: 0; }
 .de-an-noi-dung p { margin: 0.55em 0; }
-.de-an-noi-dung h2, .de-an-noi-dung h3, .de-an-noi-dung h4 { margin: 1.1em 0 0.4em; font-weight: 800; line-height: 1.35; }
-.de-an-noi-dung h2 { font-size: 1.25em; }
-.de-an-noi-dung h3 { font-size: 1.1em; }
+.de-an-noi-dung h2, .de-an-noi-dung h3, .de-an-noi-dung h4 { margin: 1.1em 0 0.4em; font-weight: 700; line-height: 1.35; }
 .de-an-noi-dung ul { list-style: disc; margin: 0.5em 0 0.5em 1.25em; }
 .de-an-noi-dung ol { list-style: decimal; margin: 0.5em 0 0.5em 1.5em; }
 .de-an-noi-dung li { margin: 0.2em 0; }
-.de-an-noi-dung a { color: #5e4635; text-decoration: underline; text-underline-offset: 2px; }
+.de-an-noi-dung a { color: #7d4530; text-decoration: underline; text-underline-offset: 2px; }
 .de-an-noi-dung img { display: block; max-width: 100%; height: auto; margin: 0.9em auto; border-radius: 8px; cursor: zoom-in; }
-.de-an-noi-dung img.anh-rong { width: 100%; }
 .de-an-noi-dung table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0.9em 0; font-size: 13px; }
-.de-an-noi-dung th, .de-an-noi-dung td { border: 1px solid rgba(41, 45, 53, 0.15); padding: 6px 9px; vertical-align: top; }
-.de-an-noi-dung th { background: rgba(41, 45, 53, 0.04); font-weight: 700; }
+.de-an-noi-dung th, .de-an-noi-dung td { border: 1px solid rgba(58, 49, 40, 0.15); padding: 6px 9px; vertical-align: top; }
+.de-an-noi-dung th { background: rgba(58, 49, 40, 0.04); font-weight: 700; }
 .de-an-noi-dung strong { font-weight: 700; }

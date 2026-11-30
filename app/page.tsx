@@ -1,247 +1,229 @@
 import Link from "next/link";
 
-import DemNguocHoSo from "./components/DemNguocHoSo";
+import CozyScene from "./components/CozyScene";
 import ExamCountdown from "./components/ExamCountdown";
 import MascotOwl from "./components/MascotOwl";
-import MbtiCarousel from "./components/MbtiCarousel";
 import SiteNav from "./components/SiteNav";
 import TinTuc from "./components/TinTuc";
 
-const LUOI = {
-  backgroundImage:
-    "linear-gradient(to right, rgba(16,26,40,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,26,40,0.055) 1px, transparent 1px)",
-  backgroundSize: "56px 56px",
-} as const;
+/* Sơ đồ tư duy vẽ tay — 4 nhánh từ Cú, thay icon-tile */
+function MindMap() {
+  const nhanh = [
+    { ten: "Khám phá bản thân", ghi: "20 câu tính cách", href: "/trac-nghiem-tinh-cach", mau: "var(--color-terracotta)", x: 160, y: 30 },
+    { ten: "Khám phá nghề nghiệp", ghi: "hỏi Cú chuyện gì cũng được", href: "/huong-nghiep", mau: "var(--color-sage)", x: 160, y: 150 },
+    { ten: "Tìm hiểu ngành học", ghi: "1.129 ngành", href: "/tra-cuu/nganh", mau: "var(--color-whale)", x: 600, y: 30 },
+    { ten: "Tìm hiểu trường đại học", ghi: "282 trường", href: "/tra-cuu/de-an", mau: "var(--color-mustard)", x: 600, y: 150 },
+  ];
 
-function TieuDeMuc({
-  so,
-  nho,
-  to,
-  moTa,
-}: {
-  so: string;
-  nho: string;
-  to: string;
-  moTa: string;
-}) {
   return (
-    <div className="flex flex-col gap-4 border-t-2 border-stone-900 pt-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
-      <div className="flex items-start gap-4">
-        <span className="so-bang mt-1 font-display text-[13px] font-extrabold text-blue-600">{so}</span>
-        <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-stone-400">{nho}</p>
-          <h2 className="mt-1.5 font-display text-[1.6rem] font-extrabold leading-tight tracking-[-0.025em] sm:text-[2rem]">
-            {to}
-          </h2>
-        </div>
+    <div className="sk-grid relative h-[260px] w-full overflow-hidden rounded-[20px] border-[1.5px] border-line sm:h-[280px]">
+      <svg viewBox="0 0 960 260" className="absolute inset-0 h-full w-full" aria-hidden>
+        <g fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M480 130C400 130 360 76 256 76" />
+          <path d="M480 130C400 130 360 196 256 196" />
+          <path d="M480 130C560 130 600 76 704 76" />
+          <path d="M480 130C560 130 600 196 704 196" />
+        </g>
+        <g fill="var(--terracotta)">
+          <circle cx="256" cy="76" r="5" />
+          <circle cx="256" cy="196" r="5" />
+        </g>
+        <g fill="var(--whale)">
+          <circle cx="704" cy="76" r="5" />
+          <circle cx="704" cy="196" r="5" />
+        </g>
+      </svg>
+
+      {/*中心 Cú */}
+      <div className="absolute left-1/2 top-1/2 z-10 flex w-[132px] -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+        <MascotOwl src="/cudem.png" bay={false} className="h-20 w-20" />
+        <span className="sk-hand mt-1 text-[15px] leading-none text-ink">bắt đầu từ Cú</span>
       </div>
-      <p className="max-w-md text-sm leading-relaxed text-stone-500 sm:text-right">{moTa}</p>
+
+      {nhanh.map((n) => (
+        <Link
+          key={n.ten}
+          href={n.href}
+          className="sk-pill absolute z-10 flex min-h-[56px] w-[220px] flex-col justify-center px-4 py-2 text-left"
+          style={{
+            left: `calc(${(n.x / 960) * 100}% - 0px)`,
+            top: `calc(${(n.y / 260) * 100}% - 0px)`,
+            borderColor: n.mau,
+          }}
+        >
+          <span className="text-[13px] font-bold leading-tight text-ink">{n.ten}</span>
+          <span className="sk-hand mt-0.5 text-[14px] leading-none" style={{ color: n.mau }}>
+            {n.ghi}
+          </span>
+        </Link>
+      ))}
     </div>
   );
 }
 
 export default function Home() {
   return (
-    <div className="relative z-10 flex min-h-screen flex-col overflow-x-clip text-stone-900">
-      <SiteNav active="trang-chu" />
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <SiteNav />
 
-      {/* HERO */}
-      <header className="relative overflow-hidden border-b border-stone-900/10">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{
-            ...LUOI,
-            maskImage: "linear-gradient(to bottom, black 10%, transparent 92%)",
-            WebkitMaskImage: "linear-gradient(to bottom, black 10%, transparent 92%)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] bg-blue-50/70 lg:block"
-        />
+      <main className="flex-1">
+        {/* HERO — head + một cảnh minh hoạ lớn, nằm trọn first viewport */}
+        <section id="hero" className="mx-auto max-w-[1240px] px-5 pb-10 pt-10 sm:px-8 lg:pt-14">
+          <div className="sk-vao flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+            <div className="min-w-0 lg:max-w-[640px]">
+              <p className="sk-hand text-[16px] leading-none text-terracotta">
+                Chào bạn, mình là Cú
+              </p>
+              <h1 className="mt-4 font-display text-[clamp(2.6rem,5vw,4.4rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink">
+                Chọn ngành{" "}
+                <span className="sk-highlight">không cần đoán.</span>
+              </h1>
+            </div>
+            <div className="flex min-w-0 flex-col gap-4 lg:w-[380px] lg:pb-2">
+              <p className="text-[17px] leading-relaxed text-muted">
+                1.129 ngành, 282 trường — Cú chỉ cho bạn chỗ bắt đầu từ tính cách, sở thích đến
+                điểm số.
+              </p>
+              <Link
+                id="bat-dau-trac-nghiem"
+                href="/trac-nghiem-tinh-cach"
+                className="sk-pill inline-flex min-h-[48px] w-fit items-center gap-2 border-terracotta px-6 py-3 text-[15px] font-bold text-white"
+                style={{ background: "#9d563c", borderColor: "#9d563c" }}
+              >
+                Bắt đầu 20 câu
+                <span aria-hidden>→</span>
+              </Link>
+            </div>
+          </div>
 
-        <div className="relative mx-auto grid w-full max-w-[1440px] items-center gap-10 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
-          <div>
-            <div className="flex items-center gap-3">
-              <span aria-hidden className="h-px w-10 bg-blue-600" />
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-blue-700">
-                Cú Đậu · Hướng nghiệp AI
+          {/* stage — object nguyên cảnh, không box, không gradient */}
+          <div className="mt-8 lg:mt-10">
+            <CozyScene className="mx-auto block w-full max-w-[1180px]" />
+          </div>
+        </section>
+
+        {/* SƠ ĐỒ TƯ DUY — 4 nhánh, một ý */}
+        <section id="co-giup-gi" className="border-y border-line bg-paper-2 py-14 lg:py-16">
+          <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.4rem)] font-semibold leading-tight text-ink">
+                Cú giúp gì cho bạn?
+              </h2>
+              <p className="sk-hand text-[16px] leading-none text-terracotta">
+                bấm vào một nhánh →
               </p>
             </div>
-
-            <h1 className="mt-5 font-display text-[clamp(2.6rem,5.4vw,4.5rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">
-              Chọn đúng ngành.
-              <br />
-              <span className="text-blue-600">Đi đúng đường.</span>
-            </h1>
-
-            <p className="mt-5 max-w-[48ch] text-[16.5px] leading-relaxed text-stone-600">
-              Một lần chọn sai đánh đổi bằng nhiều năm tháng. Hiểu rõ bản thân từ ghế nhà trường —
-              Cú Đậu đồng hành cùng bạn từ chat, tính điểm tới ngày thi.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/trac-nghiem-tinh-cach"
-                className="group inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-blue-700"
-              >
-                Tìm hiểu bản thân
-                <span aria-hidden className="transition group-hover:translate-x-0.5">→</span>
-              </Link>
-              <Link
-                href="/tinh-diem"
-                className="rounded-lg border border-stone-900/20 px-6 py-3.5 text-[15px] font-bold text-stone-800 transition hover:border-stone-900/45 hover:bg-white"
-              >
-                Tính điểm ngay
-              </Link>
+            <div className="mt-8">
+              <MindMap />
             </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-[430px]">
-            <div aria-hidden className="absolute inset-0 translate-x-2.5 translate-y-2.5 bg-blue-600/20" />
-            <div className="relative border border-stone-900/15 bg-white p-3">
-              <div className="flex items-center justify-between border-b border-stone-900/10 pb-2.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-stone-400">
-                <span>Đếm ngược cùng Cú Đậu</span>
-                <span className="so-bang">11·06·2027</span>
-              </div>
-              <div className="relative mt-3 overflow-hidden bg-blue-50">
-                <div
-                  aria-hidden
-                  className="absolute inset-0 opacity-60"
-                  style={{ ...LUOI, backgroundSize: "28px 28px" }}
-                />
-                <MascotOwl className="relative mx-auto h-60 w-60 sm:h-72 sm:w-72" src="/cudemhocbai.png" />
-              </div>
-              <DemNguocHoSo />
-
-            </div>
-            <p className="mt-3 text-center text-[11px] font-semibold text-stone-400">
-              Cú Đậu — trợ lý hướng nghiệp cho học sinh cấp 2, cấp 3
-            </p>
-          </div>
-        </div>
-      </header>
-
-      <main id="trai-nghiem" className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-8">
-        {/* TÍNH CÁCH */}
-        <section className="py-12 sm:py-16">
-          <TieuDeMuc
-            so="01"
-            nho="Trắc nghiệm tính cách"
-            to="Khám phá tính cách của bạn"
-            moTa="Chọn một nhóm tính cách để xem mô tả, điểm mạnh và ngành nghề gợi ý — hoặc làm trắc nghiệm 20 câu để tìm ra nhóm của chính mình."
-          />
-          <div className="mt-8">
-            <MbtiCarousel />
-          </div>
-          <div className="mt-8 text-center">
-            <Link
-              href="/trac-nghiem-tinh-cach"
-              className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-7 py-3.5 text-[15px] font-bold text-white transition hover:bg-blue-700"
-            >
-              Khám phá 16 nhóm tính cách →
-            </Link>
-            <p className="mt-2 text-xs text-stone-400">
-              Làm trắc nghiệm trước, rồi cùng Cú Đậu nối tính cách với ngành học.
-            </p>
           </div>
         </section>
 
-        {/* TIN TỨC */}
-        <section className="py-12 sm:py-16">
-          <TieuDeMuc
-            so="02"
-            nho="Tin tuyển sinh & giáo dục"
-            to="Nắm bắt thông tin từng kỳ thi"
-            moTa="Chọn từng nhóm kỳ thi để xem link tra cứu, cách tính điểm và cổng chính thức."
-          />
-          <div className="mt-8">
-            <TinTuc />
+        {/* CON SỐ THẬT — type moment, không card-trong-card */}
+        <section id="so-lieu" className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:py-20">
+          <div className="border-b border-line pb-5">
+            <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.4rem)] font-semibold leading-tight text-ink">
+              Con số thật để bạn khỏi đoán
+            </h2>
+            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
+              Dữ liệu tra cứu được gom từ đề án tuyển sinh. Luôn đối chiếu website chính thức của
+              trường trước khi nộp nguyện vọng.
+            </p>
+          </div>
+          <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
+            {[
+              ["1.129", "ngành học", "#9d563c"],
+              ["282", "trường đại học", "#3a7466"],
+              ["298", "tổ hợp môn", "#3f6f8f"],
+              ["268", "đề án tuyển sinh", "#8a6410"],
+            ].map(([so, nhan, mau]) => (
+              <div key={nhan}>
+                <p
+                  className="so-bang font-display text-[clamp(2.6rem,5vw,4rem)] font-semibold leading-none tracking-[-0.04em]"
+                  style={{ color: mau }}
+                >
+                  {so}
+                </p>
+                <p className="sk-hand mt-2 text-[16px] leading-none text-muted">{nhan}</p>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* ĐẾM NGƯỢC */}
-        <section id="lich-thi" className="scroll-mt-20 py-12 sm:py-16">
-          <TieuDeMuc
-            so="03"
-            nho="Đếm ngược"
-            to="Kỳ thi tốt nghiệp THPT 2027"
-            moTa="Bấm vào từng môn để xem đồng hồ chạy theo đúng giờ thi."
-          />
+        {/* TIN TUYỂN SINH */}
+        <section id="tin-tuc" className="border-y border-line bg-paper-2 py-14 lg:py-16">
+          <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+            <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.4rem)] font-semibold leading-tight text-ink">
+              Tin tuyển sinh &amp; giáo dục
+            </h2>
+            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
+              Cú chọn lọc vài tin đáng chú ý để bạn khỏi lùng sục khắp nơi.
+            </p>
+            <div className="mt-8">
+              <TinTuc />
+            </div>
+          </div>
+        </section>
+
+        {/* LỊCH THI */}
+        <section id="lich-thi" className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:py-20">
+          <div className="border-b border-line pb-5">
+            <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.4rem)] font-semibold leading-tight text-ink">
+              Đếm ngược kỳ thi 2027
+            </h2>
+            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
+              Lịch dự kiến — Cú sẽ cập nhật khi có thông tin chính thức. Bấm vào từng môn để xem
+              riêng.
+            </p>
+          </div>
           <div className="mt-8">
             <ExamCountdown />
           </div>
         </section>
-
-        {/* CTA CHAT */}
-        <section className="pb-14 sm:pb-20">
-          <div className="relative overflow-hidden bg-stone-900">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-40"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)",
-                backgroundSize: "48px 48px",
-              }}
-            />
-            <div className="relative flex flex-col items-center gap-6 px-6 py-10 text-center text-white sm:flex-row sm:gap-10 sm:p-12 sm:text-left">
-              <MascotOwl className="h-28 w-28 shrink-0 sm:h-36 sm:w-36" />
-              <div className="min-w-0 flex-1">
-                <h2 className="font-display text-[1.9rem] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[2.5rem]">
-                  Còn phân vân?
-                  <br />
-                  Hỏi Cú Đậu.
-                </h2>
-                <p className="mt-3 max-w-lg text-sm leading-relaxed text-stone-300 sm:text-[15px]">
-                  Kể về môn học, sở thích, tính cách — Cú Đậu gợi ý ngành và lộ trình riêng cho bạn.
-                </p>
-              </div>
-              <Link
-                href="/huong-nghiep"
-                className="shrink-0 rounded-lg bg-blue-500 px-7 py-3.5 text-[15px] font-bold text-white transition hover:bg-blue-400"
-              >
-                Bắt đầu chat →
-              </Link>
-            </div>
-          </div>
-        </section>
       </main>
 
-      {/* FOOTER */}
-      <footer className="mt-auto border-t border-stone-900/10 bg-white/70 px-4 py-10 sm:px-8">
-        <div className="mx-auto grid w-full max-w-[1440px] gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p className="font-display text-[15px] font-extrabold tracking-[-0.01em]">
-              CÚ ĐẬU<span className="text-blue-600">.</span>
-            </p>
-            <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-stone-500">
-              Trợ lý AI đồng hành cùng học sinh chọn ngành, tính điểm và về đích kỳ thi.
-            </p>
+      <footer className="border-t border-line bg-paper">
+        <div className="mx-auto max-w-[1240px] px-5 py-10 sm:px-8">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <MascotOwl src="/cudem.png" bay={false} className="h-9 w-9" />
+                <p className="font-display text-[17px] font-semibold text-ink">CÚ ĐẬU.</p>
+              </div>
+              <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-muted">
+                Một cuốn sổ giúp bạn bớt bối rối khi chọn ngành. Nếu thấy chỗ nào chưa ổn, nhắn Cú
+                nhé.
+              </p>
+            </div>
+            <nav aria-label="Công cụ">
+              <p className="sk-hand text-[16px] leading-none text-terracotta">Công cụ</p>
+              <ul className="mt-3 space-y-2 text-[13px] font-semibold">
+                <li><Link href="/trac-nghiem-tinh-cach" className="text-ink hover:text-terracotta">Trắc nghiệm tính cách</Link></li>
+                <li><Link href="/huong-nghiep" className="text-ink hover:text-terracotta">Hỏi Cú hướng nghiệp</Link></li>
+                <li><Link href="/tinh-diem" className="text-ink hover:text-terracotta">Tính điểm</Link></li>
+                <li><Link href="/tra-cuu/nganh" className="text-ink hover:text-terracotta">Tra cứu ngành</Link></li>
+              </ul>
+            </nav>
+            <nav aria-label="Tham khảo">
+              <p className="sk-hand text-[16px] leading-none text-terracotta">Tham khảo</p>
+              <ul className="mt-3 space-y-2 text-[13px] font-semibold">
+                <li><Link href="/tra-cuu/de-an" className="text-ink hover:text-terracotta">Đề án tuyển sinh</Link></li>
+                <li><Link href="/tra-cuu/to-hop" className="text-ink hover:text-terracotta">Tổ hợp môn</Link></li>
+                <li><a href="https://moet.gov.vn/" target="_blank" rel="noreferrer" className="text-ink hover:text-terracotta">Bộ GD&amp;ĐT</a></li>
+              </ul>
+            </nav>
+            <div>
+              <p className="sk-hand text-[16px] leading-none text-terracotta">Lưu ý</p>
+              <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-muted">
+                Kết quả chỉ mang tính tham khảo, không thay thế lời khuyên của thầy cô.
+              </p>
+            </div>
           </div>
-          <nav aria-label="Công cụ">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-stone-400">Công cụ</p>
-            <ul className="mt-3 space-y-2 text-sm font-semibold">
-              <li><Link href="/tinh-diem" className="hover:text-blue-700">Tính điểm</Link></li>
-              <li><Link href="/huong-nghiep" className="hover:text-blue-700">Chat hướng nghiệp</Link></li>
-              <li><Link href="#lich-thi" className="hover:text-blue-700">Lịch thi 2027</Link></li>
-            </ul>
-          </nav>
-          <nav aria-label="Tham khảo">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-stone-400">Tham khảo</p>
-            <ul className="mt-3 space-y-2 text-sm font-semibold">
-              <li><a href="https://moet.gov.vn/" target="_blank" rel="noreferrer" className="hover:text-blue-700">Bộ GD&ĐT</a></li>
-              <li><a href="https://tuyensinh.moet.gov.vn/" target="_blank" rel="noreferrer" className="hover:text-blue-700">Cổng tuyển sinh</a></li>
-              <li><a href="https://thisinh.thitotnghiepthpt.edu.vn/" target="_blank" rel="noreferrer" className="hover:text-blue-700">Hệ thống thí sinh</a></li>
-            </ul>
-          </nav>
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-stone-400">Lưu ý</p>
-            <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-stone-500">
-              Kết quả chỉ mang tính tham khảo, không thay thế tư vấn trực tiếp từ thầy cô.
-              Đối chiếu website chính thức của từng trường trước khi đăng ký nguyện vọng.
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+            <p className="sk-hand text-[15px] leading-none text-terracotta">
+              Cú Đậu · sổ tay chọn ngành
             </p>
+            <p className="text-[12px] text-muted">© 2027 Cú Đậu</p>
           </div>
         </div>
       </footer>
