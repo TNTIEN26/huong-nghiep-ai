@@ -83,19 +83,23 @@ export async function POST(request: Request) {
     .slice(-8)
     .map((m) => m.content)
     .join("\n");
-  const hoiDiem = hoiVeDiem(cauHoiGanNhat) || hoiVeDiem(doanChatGan);
-  const ketQuaDiem = hoiDiem ? timDiemChuan(doanChatGan, 10) : null;
-  const dongTraCuu = ketQuaDiem && ketQuaDiem.dong.length > 0 ? [] : timTheoCauHoi(doanChatGan);
+  // ALWAYS try to find degree data for better user experience
+  const ketQuaDiem = timDiemChuan(doanChatGan, 10);
+  const dongTraCuu = timTheoCauHoi(doanChatGan);
   const dongToHop = timToHopTheoMon(doanChatGan);
+  // Build context WITH degree data section
+  const diemContext = ketQuaDiem && ketQuaDiem.dong.length > 0
+    ? buildDiemChuanContext(ketQuaDiem)
+    : "";
   const context = [
     contextGoc,
     buildToHopContext(dongToHop),
-    ketQuaDiem ? buildDiemChuanContext(ketQuaDiem) : "",
+    diemContext,
     dongTraCuu.length > 0 ? buildTraCuuContext(dongTraCuu) : "",
   ]
     .filter(Boolean)
     .join("\n\n")
-    .slice(0, 6000);
+    .slice(0, 8000);
 
   // ---------- STREAMING (SSE): trả lời token by token ----------
   if (stream === true) {
