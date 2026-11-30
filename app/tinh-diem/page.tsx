@@ -311,13 +311,13 @@ function MucHocBa({
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-blue-900">
               Điểm trung bình từng năm
             </p>
-            <p className="mt-1 text-[11px] leading-snug text-blue-900/70">
+            <p className="mt-1 text-[13px] leading-snug text-blue-900/70">
               Chỉ tính các môn đã nhập điểm. Môn để trống (không học) không được chia trung bình.
             </p>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {(["lop10", "lop11", "lop12"] as const).map((k, i) => (
                 <div key={k} className="rounded-lg bg-white px-1 py-2 text-center">
-                  <span className="block text-[11px] font-semibold text-stone-500">Lớp {10 + i}</span>
+                  <span className="block text-[13px] font-semibold text-stone-500">Lớp {10 + i}</span>
                   <span
                     className={`tabular-nums text-base font-black ${tbNam[k] ? "text-blue-700" : "text-stone-300"}`}
                   >
@@ -334,7 +334,7 @@ function MucHocBa({
                 </span>
               </p>
             ) : (
-              <p className="mt-2 text-[11px] text-blue-900/70">
+              <p className="mt-2 text-[13px] text-blue-900/70">
                 Nhập điểm ở ít nhất một năm để xem ĐTB 3 năm.
               </p>
             )}
@@ -373,7 +373,7 @@ function MucHocBa({
             )}
           </div>
 
-          <p className="mt-3 text-[11px] leading-relaxed text-muted">
+          <p className="mt-3 text-[13px] leading-relaxed text-muted">
             Tổ hợp = tổng ĐTB 3 môn (thang 30). Cộng ưu tiên: dưới 22.5 cộng thẳng; từ 22.5 trở lên cộng
             [(tối đa − tổng)/7.5] × Ư.T. Kết quả tham khảo.
           </p>
@@ -393,7 +393,7 @@ function Chip({ nhan, v, tone = "xam" }: { nhan: string; v: string; tone?: "xam"
         : "border-stone-900/10 bg-white text-stone-900";
   return (
     <span className={`inline-flex min-w-[3.25rem] flex-col items-center rounded-lg border px-2 py-1 leading-tight ${mau}`}>
-      <span className="text-[11px] font-medium opacity-70">{nhan}</span>
+      <span className="text-[13px] font-medium opacity-70">{nhan}</span>
       <span className="text-[15px] font-bold tabular-nums">{v}</span>
     </span>
   );

@@ -100,7 +100,7 @@ export default function TraCuuNganhClient({
         <h1 className="mt-2 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] font-semibold leading-tight text-ink">
           Ngành học
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+        <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted">
           {DS.length} ngành theo dữ liệu tuyển sinh 2026 (dùng điểm 2025 khi ngành chưa công bố 2026). Xem ngành nào có bao nhiêu trường đào tạo,
           điểm chuẩn từ đâu đến đâu và xét tuyển bằng tổ hợp nào.
         </p>
@@ -227,7 +227,7 @@ export default function TraCuuNganhClient({
           </div>
         )}
 
-        <p className="mt-8 text-xs text-stone-400">
+        <p className="mt-8 text-xs text-muted">
           Nguồn: tổng hợp đề án tuyển sinh từ HOCMAI. Điểm 2026 lấy từ bảng điểm thi THPT; ngành chưa có 2026 hiển thị năm gần nhất (tham khảo — đối chiếu đề án chính thức của trường).
         </p>
       </main>
