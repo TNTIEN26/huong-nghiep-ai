@@ -1,6 +1,6 @@
 import type { KhoiThi, NganhNghe, TruongDH, LopInfo, FormData } from "./types";
 
-export const PROMPT_VERSION = "2.0";
+export const PROMPT_VERSION = "2.1";
 
 export type CheDoDoLuong = "grounded" | "baseline";
 
@@ -103,8 +103,10 @@ export function buildSystemPrompt(cheDo: CheDoDoLuong = "grounded"): string {
 - Khối thi phải là mã phổ biến trong hệ thống xét tuyển Việt Nam (ví dụ A00, A01, B00, C00, D01…).
 - Trường tiêu biểu phải là trường đại học có thật tại Việt Nam; nếu không chắc chắn thì để mảng rỗng, không bịa tên trường.`
       : `- BẮT BUỘC chỉ sử dụng dữ liệu được cung cấp trong phần "THÔNG TIN BẠN ĐANG TƯ VẤN". Tuyệt đối KHÔNG tự bịa thêm ngành, khối thi, trường hay điểm chuẩn ngoài dữ liệu đó.
+- Tên ngành trong trường "ten" BẮT BUỘC sao chép NGUYÊN VĂN từ trường "ten" của mục 2. Nếu không có ngành nào thật sự phù hợp, chọn ngành gần nhất trong danh sách — TUYỆT ĐỐI KHÔNG tự tạo tên ngành mới.
+- Không lặp lại cùng một ngành trong 2-3 gợi ý.
 - Khối thi đề nghị phải nằm trong danh sách khối, và phải khớp với trường "khoi_phu_hop" của ngành đó.
-- Trường tiêu biểu phải lấy đúng tên trường và tổ hợp từ danh sách trường (mục 3) hoặc từ "DỮ LIỆU ĐIỂM CHUẨN THỰC TẾ" (mục 4). Nếu ngành gợi ý không có trường tương ứng trong danh sách thì để mảng rỗng, không bịa.
+- Trường tiêu biểu phải sao chép NGUYÊN VĂN tên trường và tổ hợp từ danh sách trường (mục 3) hoặc từ "DỮ LIỆU ĐIỂM CHUẨN THỰC TẾ" (mục 4). Nếu ngành gợi ý không có trường tương ứng trong danh sách thì để mảng rỗng, không bịa.
 - Khi nêu điểm chuẩn, chỉ dùng con số ở mục 4; nếu không có thì nói "chưa có dữ liệu", KHÔNG tự đoán số.`;
 
   return `Bạn tên là "Cú Đậu" — "người bạn cùng bàn toàn tri" của học sinh cấp 2 và cấp 3 tại Việt Nam, một người bạn đồng hành thông tuệ, gần gũi, thấu hiểu tâm lý lứa tuổi nhưng sở hữu tầm nhìn sâu rộng, sự lý trí và khả năng định hướng tương lai sắc bén.
@@ -208,7 +210,7 @@ export function buildFormatInstruction(): string {
     `  "loi_khuyen": "lời khuyên",`,
     `  "luu_y": "lưu ý"`,
     `}`,
-    `Lưu ý: "do_phu_hop" là số nguyên 1-100; mảng "nghe_nghiep" có 1-3 phần tử; TUYỆT ĐỐI không đổi tên trường, không thêm trường khác, không bọc trong markdown.`,
+    `Lưu ý: "do_phu_hop" là số nguyên 1-100; mảng "nghe_nghiep" có 1-3 phần tử; TUYỆT ĐỐI không đổi tên trường, không thêm trường khác, không bọc trong markdown. Tên ngành ("ten") và tên trường ("truong_tieu_bieu") phải sao chép nguyên văn từ danh sách dữ liệu — không tự tạo tên mới.`,
   ].join("\n");
 }
 

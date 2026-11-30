@@ -52,6 +52,12 @@ export type KiemTraGrounding = {
   so_khoi_hop_le: number;
   so_truong_goi_y: number;
   so_truong_khop_data: number;
+  /** Số ngành bịa đã được thay bằng ngành trong data (nếu có bước lọc). */
+  so_nganh_thay?: number;
+  /** Số ngành bị loại vì trùng hoặc không còn ứng viên thay thế. */
+  so_nganh_bo?: number;
+  /** Số tên trường không có trong data đã bị loại. */
+  so_truong_bi_loai?: number;
 };
 
 function norm(s: string): string {

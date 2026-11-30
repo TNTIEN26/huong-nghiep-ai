@@ -1,6 +1,13 @@
 import { GoogleGenAI } from "@google/genai";
 
-import type { FormData, ApiResult, Survey } from "./types";
+import type {
+  FormData,
+  ApiResult,
+  Survey,
+  GoiYNganh,
+  NganhNghe,
+  TruongDH,
+} from "./types";
 import {
   buildSystemPrompt,
   buildUserPrompt,
@@ -330,6 +337,174 @@ function normalizeApiResult(result: ApiResult): ApiResult {
   return result;
 }
 
+// ---------------------------------------------------------------------------
+// CHỐNG BỊA: đối chiếu cứng kết quả với dữ liệu local.
+// Prompt chỉ là "lời dặn" nên model vẫn có thể sinh tên ngành/trường không
+// tồn tại. Bước này chạy sau khi parse JSON: tên không khớp data sẽ được
+// chuẩn hóa, thay bằng ứng viên grounding hoặc loại bỏ trước khi trả về UI.
+// ---------------------------------------------------------------------------
+
+export type ThongKeLoc = {
+  /** Số ngành AI bịa đã được thay bằng ngành có trong data. */
+  so_nganh_thay: number;
+  /** Số ngành bị loại vì trùng hoặc không còn ứng viên thay thế. */
+  so_nganh_bo: number;
+  /** Số tên trường không có trong data đã bị loại khỏi kết quả. */
+  so_truong_bi_loai: number;
+};
+
+/** Bỏ dấu, viết thường, bỏ ký tự lạ để so khớp tên. */
+function normTen(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\bdh\b/g, "dai hoc");
+}
+
+/** Khớp tên với danh sách chuẩn; trả về tên chuẩn hoặc null nếu không đủ chắc. */
+function khopTen(target: string, danhSach: string[], nguong: number): string | null {
+  const t = normTen(target);
+  if (!t) return null;
+  const tapT = new Set(t.split(" ").filter(Boolean));
+  if (tapT.size === 0) return null;
+  let totNhat: { ten: string; diem: number } | null = null;
+  for (const ten of danhSach) {
+    const n = normTen(ten);
+    if (n === t) return ten; // khớp chính xác luôn thắng
+    const tapN = new Set(n.split(" ").filter(Boolean));
+    let giao = 0;
+    for (const w of tapT) if (tapN.has(w)) giao++;
+    if (giao === 0) continue;
+    // Chuỗi con chỉ được tính khi độ dài tương đương (tránh "Kinh tế" khớp
+    // nhầm "Kinh tế Quốc dân").
+    const ngan = Math.min(tapT.size, tapN.size);
+    const dai = Math.max(tapT.size, tapN.size);
+    const chua = (n.includes(t) || t.includes(n)) && dai > 0 && ngan / dai >= 0.7;
+    const diem = chua ? 1 : giao / dai;
+    if (!totNhat || diem > totNhat.diem) totNhat = { ten, diem };
+  }
+  return totNhat && totNhat.diem >= nguong ? totNhat.ten : null;
+}
+
+function tenLienQuan(a: string, b: string): boolean {
+  const na = normTen(a);
+  const nb = normTen(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  if (na.includes(nb) || nb.includes(na)) {
+    const ngan = Math.min(na.split(" ").length, nb.split(" ").length);
+    const dai = Math.max(na.split(" ").length, nb.split(" ").length);
+    return dai > 0 && ngan / dai >= 0.6;
+  }
+  return false;
+}
+
+/** Dựng lại một gợi ý hoàn chỉnh từ dữ liệu local (thay cho ngành bịa). */
+function taoGoiYTuDuLieu(
+  n: NganhNghe,
+  form: FormData,
+  cap: "C2" | "C3",
+  ungVienTruong: TruongDH[],
+): GoiYNganh {
+  const monManh = form.mon_manh.filter(Boolean);
+  const lyDo = monManh.length
+    ? `Bạn có thế mạnh ở ${monManh.join(", ")}, phù hợp với các môn trọng tâm của ngành (${n.mon_trong_tam.join(", ")}). ${n.mo_ta}`
+    : `${n.mo_ta} Ngành này cũng phù hợp với nhóm tính cách ${n.tinh_cach.join(", ")}.`;
+  const truongPhuHop = [...new Set(
+    ungVienTruong
+      .filter((t) => t.nhom_nganh.some((g) => tenLienQuan(g.ten, n.ten)))
+      .map((t) => t.ten),
+  )].slice(0, 3);
+  const loTrinh =
+    cap === "C2"
+      ? `Cấp 2: tập trung nền tảng ${n.mon_trong_tam.slice(0, 3).join(", ")}; lên cấp 3 chọn khối ${n.khoi_phu_hop.slice(0, 2).join(" hoặc ")} và tìm hiểu ngành qua trải nghiệm thực tế.`
+      : `Chọn khối ${n.khoi_phu_hop.slice(0, 2).join(" hoặc ")}, học tốt ${n.mon_trong_tam.slice(0, 3).join(", ")}; tìm hiểu ngành qua trải nghiệm và đối chiếu điểm chuẩn hằng năm.`;
+  return {
+    ten: n.ten,
+    do_phu_hop: 70,
+    ly_do: lyDo,
+    khoi_thi: [...n.khoi_phu_hop],
+    mon_trong_tam: [...n.mon_trong_tam],
+    lo_trinh: loTrinh,
+    truong_tieu_bieu: truongPhuHop,
+    ...(n.muc_luong_tk ? { muc_luong_tk: n.muc_luong_tk } : {}),
+    ...(n.rui_ro_thay_the ? { rui_ro: n.rui_ro_thay_the } : {}),
+  };
+}
+
+/**
+ * Lọc kết quả theo data local:
+ * - ngành: chuẩn hóa tên, thay ngành bịa bằng ứng viên grounding, chống trùng;
+ * - trường: chỉ giữ tên khớp danh sách trường trong data.
+ */
+export function locTheoDuLieu(
+  result: ApiResult,
+  form: FormData,
+  cap: "C2" | "C3",
+  ungVienNganh: NganhNghe[],
+  ungVienTruong: TruongDH[],
+): ThongKeLoc {
+  const thongKe: ThongKeLoc = {
+    so_nganh_thay: 0,
+    so_nganh_bo: 0,
+    so_truong_bi_loai: 0,
+  };
+  const tenNganhHopLe = nganhNgheList.map((n) => n.ten);
+  const tenTruongHopLe = truongDhList.map((t) => t.ten);
+  const daDung = new Set<string>();
+  const ketQua: GoiYNganh[] = [];
+
+  for (const item of result.nghe_nghiep) {
+    const tenChuan = khopTen(item.ten, tenNganhHopLe, 0.75);
+    if (!tenChuan) {
+      // Ngành không có trong data → thay bằng ứng viên grounding chưa dùng.
+      const thay = ungVienNganh.find((n) => !daDung.has(n.ten));
+      if (!thay) {
+        thongKe.so_nganh_bo++;
+        continue;
+      }
+      daDung.add(thay.ten);
+      thongKe.so_nganh_thay++;
+      const moi = taoGoiYTuDuLieu(thay, form, cap, ungVienTruong);
+      moi.do_phu_hop = item.do_phu_hop;
+      ketQua.push(moi);
+      continue;
+    }
+
+    if (daDung.has(tenChuan)) {
+      thongKe.so_nganh_bo++;
+      continue;
+    }
+    daDung.add(tenChuan);
+
+    const truongLoc = item.truong_tieu_bieu
+      .map((t) => khopTen(t, tenTruongHopLe, 0.8))
+      .filter((t): t is string => t !== null);
+    thongKe.so_truong_bi_loai += item.truong_tieu_bieu.length - truongLoc.length;
+    ketQua.push({
+      ...item,
+      ten: tenChuan,
+      truong_tieu_bieu: [...new Set(truongLoc)],
+    });
+  }
+
+  if (ketQua.length === 0) {
+    const n = ungVienNganh[0] ?? nganhNgheList[0];
+    if (n) {
+      ketQua.push(taoGoiYTuDuLieu(n, form, cap, ungVienTruong));
+      thongKe.so_nganh_thay++;
+    }
+  }
+
+  result.nghe_nghiep = ketQua.slice(0, 3);
+  return thongKe;
+}
+
 async function callGemini(userMessage: string, systemPrompt: string): Promise<ApiResult> {
   const response = await xoayKeyVaModel((client, model) =>
     thuLai(() =>
@@ -340,7 +515,9 @@ async function callGemini(userMessage: string, systemPrompt: string): Promise<Ap
           systemInstruction: systemPrompt,
           responseMimeType: "application/json",
           responseSchema: GEMINI_RESPONSE_SCHEMA,
-          temperature: 0.5,
+          // Hạ thấp để giảm sáng tạo ngoài dữ liệu — tác vụ này là trích xuất
+          // có neo (grounding), không phải viết văn tự do.
+          temperature: 0.2,
         },
       }),
     ),
@@ -528,7 +705,7 @@ function khopTu(haystack: string, kim: string): boolean {
 
 export async function getCareerAdvice(
   form: FormData,
-  opts: { cheDo?: "grounded" | "baseline" } = {},
+  opts: { cheDo?: "grounded" | "baseline"; onLoc?: (t: ThongKeLoc) => void } = {},
 ): Promise<ApiResult> {
   const cheDo = opts.cheDo === "baseline" ? "baseline" : "grounded";
   const cap = findByLop(form.lop).cap;
@@ -578,5 +755,9 @@ export async function getCareerAdvice(
       : `${buildUserPrompt(form)}\n\n${buildFormatInstruction()}\n\n${groundingDayDu}`;
   const systemPrompt = buildSystemPrompt(cheDo);
 
-  return callGemini(userMessage, systemPrompt);
+  const result = await callGemini(userMessage, systemPrompt);
+  // Chặn cứng tên ngành/trường bịa trước khi trả về UI.
+  const thongKe = locTheoDuLieu(result, form, cap, topNganh, topTruong);
+  opts.onLoc?.(thongKe);
+  return result;
 }

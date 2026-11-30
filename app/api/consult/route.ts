@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import type { FormData, ApiResult } from "@/lib/types";
+import type { ThongKeLoc } from "@/lib/ai";
 import { getCareerAdvice, moTaModel } from "@/lib/ai";
 import { ghiLogConsult, kiemTraGrounding } from "@/lib/eval-log";
 import { kiemTraGioiHan } from "@/lib/rate-limit";
@@ -34,6 +35,12 @@ function isValidForm(body: unknown): body is FormData {
     Array.isArray(obj.so_thich) &&
     typeof obj.tinh_cach === "string"
   );
+}
+
+/** Gộp kết quả kiểm tra grounding với thống kê lọc chống bịa (nếu có). */
+function gopGrounding(result: ApiResult, loc?: ThongKeLoc) {
+  const grounding = kiemTraGrounding(result);
+  return loc ? { ...grounding, ...loc } : grounding;
 }
 
 function sseResponse(readStream: ReadableStream<Uint8Array>): Response {
@@ -99,10 +106,16 @@ export async function POST(request: Request) {
         // Run the AI consult in the background; meanwhile emit heartbeats.
         let finalResult: ApiResult | null = null;
         let finalError: unknown = null;
+        let thongKeLoc: ThongKeLoc | undefined;
         const settled = new Promise<void>((resolve) => {
           void (async () => {
             try {
-              finalResult = await getCareerAdvice(form, { cheDo });
+              finalResult = await getCareerAdvice(form, {
+                cheDo,
+                onLoc: (t) => {
+                  thongKeLoc = t;
+                },
+              });
             } catch (err) {
               finalError = err;
             } finally {
@@ -148,7 +161,7 @@ export async function POST(request: Request) {
             che_do: cheDo,
             prompt_version: PROMPT_VERSION,
             model: mo,
-            grounding: kiemTraGrounding(finalResult),
+            grounding: gopGrounding(finalResult, thongKeLoc),
           });
           send({ r: finalResult });
         } else {
@@ -168,7 +181,13 @@ export async function POST(request: Request) {
 
   // ---------- NON-STREAMING (JSON) ----------
   try {
-    const result = await getCareerAdvice(form, { cheDo });
+    let thongKeLoc: ThongKeLoc | undefined;
+    const result = await getCareerAdvice(form, {
+      cheDo,
+      onLoc: (t) => {
+        thongKeLoc = t;
+      },
+    });
     await ghiLogConsult({
       phien_ma: String(phien_ma ?? ""),
       lop: form.lop,
@@ -178,7 +197,7 @@ export async function POST(request: Request) {
       che_do: cheDo,
       prompt_version: PROMPT_VERSION,
       model: mo,
-      grounding: kiemTraGrounding(result),
+      grounding: gopGrounding(result, thongKeLoc),
     });
     return NextResponse.json(result);
   } catch (error) {
