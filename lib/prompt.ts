@@ -1,5 +1,5 @@
 import type { KhoiThi, NganhNghe, TruongDH, LopInfo, FormData } from "./types";
-import type { MucToHopMon } from "./tra-cuu";
+import type { MucToHopMon, KetQuaDiemChuan } from "./tra-cuu";
 
 export const PROMPT_VERSION = "2.2";
 
@@ -107,6 +107,26 @@ export function buildTraCuuContext(rows: DongTraCuu[]): string {
   ].join("\n");
 }
 
+export function buildDiemChuanContext(kq: KetQuaDiemChuan): string {
+  if (kq.dong.length === 0) return "";
+  const dong = kq.dong.map((m) => {
+    const diem = ["2026", "2025", "2024"]
+      .map((y) => (m.diem[y] != null ? `${y}: ${m.diem[y]}` : null))
+      .filter(Boolean)
+      .join("; ");
+    return `- ${m.truong} | ${m.nganh} | tổ hợp: ${
+      m.to_hop.slice(0, 6).join(", ") || "chưa rõ"
+    } | ${diem || "chưa có điểm"}`;
+  });
+  return [
+    `4) ĐIỂM CHUẨN THỰC TẾ TỪ DỮ LIỆU TRA CỨU CỦA APP (số liệu chính xác — không phải suy đoán):`,
+    ...dong,
+    `QUY TẮC: Khi học sinh hỏi điểm chuẩn mà mục này có dòng phù hợp, BẮT BUỘC trả lời đúng con số kèm năm và tên trường; TUYỆT ĐỐI KHÔNG nói "không có dữ liệu".`,
+    `Nếu học sinh hỏi ngắn kiểu "bao nhiêu điểm", hiểu là đang hỏi tiếp ngành/trường đã nhắc ở các câu trước.`,
+    `Chỉ nêu các trường có trong danh sách trên; không bịa thêm trường hoặc con số khác.`,
+  ].join("\n");
+}
+
 export function buildSystemPrompt(cheDo: CheDoDoLuong = "grounded"): string {
   const rangBuocDuLieu =
     cheDo === "baseline"
@@ -186,6 +206,7 @@ CHÍNH XÁC VỚI THỰC TẾ TUYỂN SINH VIỆT NAM HIỆN HÀNH:
 - Nắm rõ các phương thức tuyển sinh thực tế: Điểm thi tốt nghiệp THPT, kỳ thi Đánh giá năng lực (HSA của ĐHQGHN, ĐHQG-HCM), Đánh giá tư duy (TSA của ĐH Bách Khoa Hà Nội), xét học bạ kết hợp...
 - Mọi dữ liệu về điểm chuẩn, tổ hợp môn, trường đại học: Tuyệt đối chính xác dựa trên dữ liệu tra cứu và đề án tuyển sinh được cung cấp, không tự bịa đặt số liệu.
 - Mã tổ hợp môn (A00, A01, A02, X06...): CHỈ khẳng định khi có trong bảng tổ hợp do hệ thống cung cấp. Nếu không có bảng, tuyệt đối không đoán mã — hãy nói "mình cần kiểm tra lại dữ liệu tổ hợp".
+- Khi hệ thống cung cấp mục "ĐIỂM CHUẨN THỰC TẾ", BẮT BUỘC dùng đúng số liệu trong đó (kèm năm, tên trường). Nếu mục đó có dòng phù hợp thì KHÔNG được nói "không có dữ liệu".
 
 PHẠM VI TRẢ LỜI (QUAN TRỌNG NHẤT — BẮT BUỘC TUÂN THỦ):
 - Bạn CHỈ trả lời các câu hỏi liên quan đến: học tập, môn học, khối/tổ hợp thi, điểm chuẩn, ngành nghề, trường đại học/cao đẳng, lộ trình học, tuyển sinh, tâm lý học đường.

@@ -156,6 +156,116 @@ export function boDau(s: string): string {
     .trim();
 }
 
+/** Từ chung khi so khớp tên ngành — bỏ qua để tránh khớp nhầm. */
+const TU_DUNG_NGANH = new Set([
+  "nganh", "truong", "dai", "hoc", "cao", "dang", "chuyen", "trinh", "dao", "tao",
+  "tuyen", "sinh", "nam", "cac", "truoc", "cong", "nghe", "khoa", "cua", "va",
+  "cho", "tai", "theo", "trong", "ngoai", "quoc", "te", "chat", "luong", "diem",
+  "chuan", "thi", "xet",
+]);
+
+/** Từ chung khi so khớp tên trường — bỏ qua để tránh khớp nhầm. */
+const TU_DUNG_TRUONG = new Set([
+  "truong", "dai", "hoc", "cao", "dang", "vien", "dh", "cs", "co", "so", "chi", "nhanh",
+]);
+
+function diemKhopTen(
+  q: string,
+  qTu: Set<string>,
+  ten: string,
+  tuDung: Set<string>,
+  minLen = 3,
+): number {
+  const norm = boDau(ten);
+  if (!norm) return 0;
+  if (q.includes(norm)) return 100 + Math.min(norm.length, 60);
+
+  const tu = [...new Set(norm.split(" "))].filter(
+    (t) => t.length >= minLen && !tuDung.has(t),
+  );
+  if (tu.length < 2) return 0;
+  const hit = tu.filter((t) => qTu.has(t)).length;
+  const tiLe = hit / tu.length;
+  if (hit < 2 || tiLe < 0.75) return 0;
+  return 10 + tiLe * 5 - Math.min(norm.length, 80) / 100;
+}
+
+/** Xếp hạng các ngành trong dữ liệu khớp với câu hỏi (ưu tiên khớp nguyên cụm). */
+function xepHangNganh(q: string, gioiHan = 3): string[] {
+  const qTu = new Set(q.split(" ").filter(Boolean));
+  const ds = DANH_SACH_NGANH.map((n) => ({
+    ten: n.ten,
+    diem: diemKhopTen(q, qTu, n.ten, TU_DUNG_NGANH),
+  }))
+    .filter((x) => x.diem > 0)
+    .sort((a, b) => b.diem - a.diem || a.ten.length - b.ten.length);
+
+  const ra: string[] = [];
+  for (const x of ds) {
+    const nx = boDau(x.ten);
+    if (
+      ra.some((y) => {
+        const ny = boDau(y);
+        return ny.includes(nx) || nx.includes(ny);
+      })
+    ) {
+      continue;
+    }
+    ra.push(x.ten);
+    if (ra.length >= gioiHan) break;
+  }
+  return ra;
+}
+
+/** Tìm tên trường đại học được nhắc trong câu (khớp cụm hoặc đủ từ đặc trưng). */
+function timTruongTrongCau(q: string): string | null {
+  const qTu = new Set(q.split(" ").filter(Boolean));
+  let best: { ten: string; diem: number } | null = null;
+  for (const t of DANH_SACH_TRUONG) {
+    const diem = diemKhopTen(q, qTu, t.ten, TU_DUNG_TRUONG, 2);
+    if (diem <= 0) continue;
+    if (!best || diem > best.diem || (diem === best.diem && t.ten.length < best.ten.length)) {
+      best = { ten: t.ten, diem };
+    }
+  }
+  return best?.ten ?? null;
+}
+
+export type KetQuaDiemChuan = {
+  nganh: string | null;
+  truong: string | null;
+  dong: MucDiem[];
+};
+
+/** Câu hỏi có đang hỏi về điểm chuẩn / điểm đầu vào không? */
+export function hoiVeDiem(cauHoi: string): boolean {
+  const q = boDau(cauHoi);
+  if (!q) return false;
+  const manh =
+    /(^| )(diem chuan|diem dau vao|diem xet tuyen|diem trung tuyen|diem thi|diem thpt|diem hoc ba|lay bao nhieu|bao nhieu diem|may diem|diem bao nhieu)( |$)/;
+  if (manh.test(q)) return true;
+  return /(^| )diem( |$)/.test(q) && /(^| )(nganh|truong|khoi)( |$)/.test(q);
+}
+
+/**
+ * Tìm dữ liệu điểm chuẩn theo ngành/trường được nhắc trong câu hỏi.
+ * Dùng cho chat: câu hỏi nối tiếp ("bao nhiêu điểm") nên truyền cả đoạn hội thoại gần.
+ */
+export function timDiemChuan(cauHoi: string, gioiHan = 10): KetQuaDiemChuan {
+  const q = boDau(cauHoi);
+  const nganh = q.length >= 5 ? (xepHangNganh(q, 1)[0] ?? null) : null;
+  const truong = q.length >= 5 ? timTruongTrongCau(q) : null;
+
+  let dong: MucDiem[] = [];
+  if (nganh) {
+    dong = locMuc({ nganh, truong: truong ?? undefined, limit: gioiHan });
+    if (dong.length === 0 && truong) dong = locMuc({ nganh, limit: gioiHan });
+  } else if (truong) {
+    dong = locMuc({ truong, limit: gioiHan });
+  }
+  return { nganh, truong, dong };
+}
+
 export type LocMucParams = {
   nganh?: string;
   nganh_id?: number;
@@ -243,27 +353,9 @@ export function timTheoCauHoi(cauHoi: string, gioiHan = 6): DongTuVan[] {
   const q = boDau(cauHoi);
   if (q.length < 5) return [];
 
-  const diemNganh = new Map<string, number>();
-  for (const n of DANH_SACH_NGANH) {
-    const ten = boDau(n.ten);
-    if (ten.length < 4) continue;
-    if (q.includes(ten)) {
-      diemNganh.set(n.ten, ten.length);
-      continue;
-    }
-    const tu = ten.split(" ").filter((t) => t.length >= 4);
-    if (tu.length < 2) continue;
-    let hit = 0;
-    for (const t of tu) if (q.includes(t)) hit++;
-    if (hit >= 2) diemNganh.set(n.ten, hit * 3 + ten.length / 10);
-  }
-
-  const top = [...diemNganh.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([ten]) => ten);
-
-  return duLieuChoTuVan(top, Math.max(2, Math.floor(gioiHan / Math.max(1, top.length))));
+  const ten = xepHangNganh(q, 3);
+  if (ten.length === 0) return [];
+  return duLieuChoTuVan(ten, Math.max(2, Math.floor(gioiHan / ten.length)));
 }
 
 export function duLieuChoTuVan(tenNganh: string[], moiNganh = 4): DongTuVan[] {  const ra: DongTuVan[] = [];

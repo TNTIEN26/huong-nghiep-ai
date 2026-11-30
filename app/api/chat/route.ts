@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 import { chatReply, streamChatReply } from "@/lib/ai";
 import type { ChatMessage } from "@/lib/ai";
 import { kiemTraGioiHan } from "@/lib/rate-limit";
-import { buildToHopContext, buildTraCuuContext } from "@/lib/prompt";
+import { buildDiemChuanContext, buildToHopContext, buildTraCuuContext } from "@/lib/prompt";
 import { cauTraLoiTuChoi } from "@/lib/chat-guard";
-import { timTheoCauHoi, timToHopTheoMon } from "@/lib/tra-cuu";
+import { hoiVeDiem, timDiemChuan, timTheoCauHoi, timToHopTheoMon } from "@/lib/tra-cuu";
 
 export const runtime = "nodejs";
 
@@ -78,20 +78,24 @@ export async function POST(request: Request) {
   }
 
   // Lấy các câu trao đổi gần nhất để tra cứu dữ liệu trường và điểm chuẩn thực tế
+  // (dùng 8 tin nhắn để câu hỏi nối tiếp như "bao nhiêu điểm" vẫn nhớ ngành/trường).
   const doanChatGan = messages
-    .slice(-4)
+    .slice(-8)
     .map((m) => m.content)
     .join("\n");
-  const dongTraCuu = timTheoCauHoi(doanChatGan);
+  const hoiDiem = hoiVeDiem(cauHoiGanNhat) || hoiVeDiem(doanChatGan);
+  const ketQuaDiem = hoiDiem ? timDiemChuan(doanChatGan, 10) : null;
+  const dongTraCuu = ketQuaDiem && ketQuaDiem.dong.length > 0 ? [] : timTheoCauHoi(doanChatGan);
   const dongToHop = timToHopTheoMon(doanChatGan);
   const context = [
     contextGoc,
     buildToHopContext(dongToHop),
+    ketQuaDiem ? buildDiemChuanContext(ketQuaDiem) : "",
     dongTraCuu.length > 0 ? buildTraCuuContext(dongTraCuu) : "",
   ]
     .filter(Boolean)
     .join("\n\n")
-    .slice(0, 4000);
+    .slice(0, 6000);
 
   // ---------- STREAMING (SSE): trả lời token by token ----------
   if (stream === true) {
