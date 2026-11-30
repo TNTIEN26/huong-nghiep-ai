@@ -10,6 +10,23 @@ function pad(n: number) {
   return String(Math.max(0, n)).padStart(2, "0");
 }
 
+/* Giấy note dán trên bảng — mỗi tờ hơi xoay một góc */
+const GIAY_NOTE = [
+  { bg: "#f6e3ae", xoay: "-2deg" },
+  { bg: "#dce8d2", xoay: "1.5deg" },
+  { bg: "#dae5f2", xoay: "-1deg" },
+  { bg: "#f5dad6", xoay: "2deg" },
+];
+
+function ButChim() {
+  return (
+    <svg aria-hidden viewBox="0 0 40 24" className="h-6 w-10 text-brown" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 18c6-9 16-13 28-12" />
+      <path d="M28 3l9 3-6 7" />
+    </svg>
+  );
+}
+
 export default function ExamCountdown() {
   const daMount = useSyncExternalStore(
     () => () => {},
@@ -51,52 +68,58 @@ export default function ExamCountdown() {
 
   return (
     <section aria-label="Đếm ngược kỳ thi" className="w-full">
-      <div className="grid items-start gap-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-        <div>
-          <h3 className="font-display text-[1.25rem] font-extrabold leading-snug tracking-[-0.01em] text-ink sm:text-[1.45rem]">
-            Thời gian dự kiến thi tốt nghiệp THPT 2027
-          </h3>
-          <p className="mt-2 text-[13px] text-muted">
-            {daThiXong ? (
-              <>
-                <span className="font-bold text-ink">{dangXem.mon}</span> đã kết thúc.
-              </>
-            ) : (
-              <>
-                Thời gian còn lại: <span className="font-bold text-brown">{dangXem.mon}</span>
-              </>
-            )}
-          </p>
+      {/* BẢNG NOTE */}
+      <div className="relative sk-grid rounded-[18px] border-[2px] border-ink/70 px-4 py-6 sm:px-8 sm:py-8">
+        {/* băng keo dán góc */}
+        <span aria-hidden className="absolute -top-3 left-6 h-6 w-20 -rotate-6 rounded-[2px] bg-mustard/70 border border-ink/15" />
+        <span aria-hidden className="absolute -top-3 right-8 h-6 w-16 rotate-6 rounded-[2px] bg-pink/60 border border-ink/15" />
 
-          <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-[14px] border border-line bg-surface min-[420px]:grid-cols-4">
-            {o.map(([so, label], i) => (
-              <div
-                key={label}
-                className={`px-1 py-4 text-center sm:py-6 ${i > 0 ? "border-l border-line" : ""} ${i > 1 ? "max-[419px]:border-t max-[419px]:border-line" : ""}`}
-              >
-                <p className="so-bang whitespace-nowrap font-display text-[clamp(1.75rem,4vw,2.6rem)] font-black leading-none tracking-[-0.04em] text-ink">
-                  {so}
-                </p>
-                <p className="sk-hand mt-2 text-[15px] leading-none text-brown">{label}</p>
-              </div>
-            ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="sk-hand text-[17px] leading-none text-brown">Cú ghi vào sổ:</p>
+          <div className="flex items-center gap-2 text-muted">
+            <span className="sk-hand text-[14px] leading-none">đếm cùng Cú nha</span>
+            <ButChim />
           </div>
-
-          <p className="mt-4 text-[12px] leading-relaxed text-muted">
-            Lịch trên là dự kiến theo khung các năm gần đây. Lịch chính thức chờ Bộ Giáo dục và Đào
-            tạo công bố.
-          </p>
         </div>
 
-        <div>
-          <div className="flex items-baseline justify-between gap-3 border-b-2 border-ink pb-2">
-            <p className="font-display text-[16px] font-extrabold tracking-[-0.01em] text-ink">
-              Lịch thi tổng quan 2027
-            </p>
-            <p className="sk-hand text-[15px] leading-none text-brown">bấm để xem riêng</p>
+        <p className="mt-3 font-display text-[clamp(1.35rem,3vw,1.9rem)] font-semibold leading-snug text-ink">
+          {daThiXong ? (
+            <>
+              <span className="text-brown">{dangXem.mon}</span> đã kết thúc rồi
+            </>
+          ) : (
+            <>
+              Còn <span className="text-brown">{dangXem.mon}</span> nữa là đến ngày thi
+            </>
+          )}
+        </p>
+
+        {/* 4 tờ note thời gian */}
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
+          {o.map(([so, label], i) => (
+            <div
+              key={label}
+              className="relative rounded-[6px] border border-ink/25 px-2 py-4 text-center shadow-[0_3px_0_rgba(58,49,40,0.12)]"
+              style={{ background: GIAY_NOTE[i].bg, transform: `rotate(${GIAY_NOTE[i].xoay})` }}
+            >
+              {/* ghim nhỏ */}
+              <span aria-hidden className="absolute -top-2 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border border-ink/40 bg-brown" />
+              <p className="so-bang whitespace-nowrap font-display text-[clamp(1.8rem,4vw,2.6rem)] font-semibold leading-none tracking-[-0.03em] text-ink">
+                {so}
+              </p>
+              <p className="sk-hand mt-2 text-[16px] leading-none text-ink">{label}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* DANH SÁCH MÔN THI — ghi tay trên giấy */}
+        <div className="mt-8 border-t-[1.5px] border-dashed border-ink/30 pt-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="font-display text-[17px] font-semibold text-ink">Lịch thi tổng quan 2027</p>
+            <p className="sk-hand text-[15px] leading-none text-brown">bấm vào môn để đếm riêng</p>
           </div>
 
-          <ul>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {lichThi.map((m) => {
               const active = dangXem.mon === m.mon;
               const quaRoi = daMount && m.at <= now;
@@ -106,31 +129,34 @@ export default function ExamCountdown() {
                     type="button"
                     onClick={() => setChon(m.mon)}
                     aria-pressed={active}
-                    className={`grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-l-4 border-line px-3 py-3 text-left transition ${
-                      active ? "border-l-brown bg-surface" : "border-l-transparent hover:bg-surface"
+                    className={`flex w-full min-h-[52px] items-center gap-3 rounded-[6px] border border-ink/20 px-3 py-2 text-left transition hover:-translate-y-0.5 ${
+                      active ? "bg-surface shadow-[0_2px_0_rgba(58,49,40,0.12)]" : "bg-surface/60"
                     }`}
                   >
-                    <span className="text-[11px] font-medium uppercase leading-tight text-muted">
+                    <span className="sk-hand w-[52px] shrink-0 text-[14px] leading-tight text-muted">
                       {m.ngay}
                       <br />
                       {m.gio}
                     </span>
-                    <span className="min-w-0 text-[13px] font-bold leading-snug text-ink">
+                    <span className="min-w-0 flex-1 text-[14px] font-bold leading-snug text-ink">
                       {m.mon}
                     </span>
-                    <span className={`sk-hand text-right text-[14px] leading-none ${active ? "text-brown" : "text-muted"}`}>
-                      {active ? (quaRoi ? "đã xong" : "đang đếm") : ""}
+                    <span
+                      className={`sk-hand shrink-0 text-[14px] leading-none ${active ? "text-brown" : "text-muted"}`}
+                      aria-hidden
+                    >
+                      {active ? (quaRoi ? "✓ xong" : "★ đang đếm") : ""}
                     </span>
                   </button>
                 </li>
               );
             })}
           </ul>
-
-          <p className="mt-3 text-[12px] leading-relaxed text-muted">
-            Mốc giờ là giờ dự kiến. Ngày thi có thể thay đổi khi Bộ công bố lịch chính thức.
-          </p>
         </div>
+
+        <p className="sk-hand mt-5 text-[15px] leading-snug text-muted">
+          lịch dự kiến thôi nha — chờ Bộ công bố chính thức Cú sẽ sửa lại liền
+        </p>
       </div>
     </section>
   );
