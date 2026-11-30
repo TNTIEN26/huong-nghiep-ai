@@ -635,48 +635,50 @@ export default function ChatBot() {
 
   return (
     <>
-    <div className="-mx-4 flex h-[calc(100dvh-8rem)] min-h-[520px] flex-col overflow-hidden border-y border-stone-900/10 bg-white sm:mx-0 sm:h-[calc(100dvh-7.5rem)] max-sm:[[data-nav-an=true]_&]:h-[calc(100dvh-4.75rem)] transition-[height] duration-300 sm:rounded-2xl sm:border sm:shadow-[0_24px_70px_-30px_rgba(37,99,235,0.4)]">
-      {/* Tiêu đề khung chat — gọn một hàng */}
-      <div className="flex items-center gap-3 border-b border-stone-900/10 px-4 py-2.5 sm:px-6">
-        <MascotOwl className="h-9 w-9 shrink-0" bay={false} />
+    <div className="relative -mx-4 flex h-[calc(100dvh-8rem)] min-h-[520px] flex-col overflow-hidden border-y-[2px] border-ink/70 bg-paper-2 sm:mx-0 sm:h-[calc(100dvh-7.5rem)] max-sm:[[data-nav-an=true]_&]:h-[calc(100dvh-4.75rem)] transition-[height] duration-300 sm:rounded-[20px] sm:border-[2px]">
+      {/* băng keo dán góc */}
+      <span aria-hidden className="absolute -top-3 left-8 z-10 h-6 w-20 -rotate-6 rounded-[2px] border border-ink/15 bg-mustard/70" />
+      <span aria-hidden className="absolute -top-3 right-10 z-10 h-6 w-16 rotate-6 rounded-[2px] border border-ink/15 bg-pink/60" />
+
+      {/* Tiêu đề — ghi tay trên bảng */}
+      <div className="flex items-center gap-3 border-b-[1.5px] border-dashed border-ink/25 px-4 py-3 sm:px-6">
+        <MascotOwl className="h-10 w-10 shrink-0" bay={false} />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[15px] font-extrabold leading-tight tracking-tight sm:text-base">
-            Trợ lý hướng nghiệp AI
+          <p className="sk-hand text-[14px] leading-none text-brown">Cú ghi chép lại chuyện mình trò chuyện:</p>
+          <h1 className="mt-1 truncate font-display text-[17px] font-semibold leading-tight text-ink sm:text-[19px]">
+            Hỏi Cú hướng nghiệp
           </h1>
-          <p className="flex items-center gap-1.5 text-xs text-stone-500">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Kể về bản thân — AI gợi ý ngành, khối thi, lộ trình
-          </p>
         </div>
         <button
           type="button"
           onClick={xoaLichSu}
           aria-label="Xóa lịch sử chat"
           title="Xóa lịch sử chat"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-stone-500 transition hover:bg-stone-900/5 hover:text-stone-900"
+          className="sk-pill flex h-9 shrink-0 items-center gap-1.5 px-3 text-[13px] font-semibold text-muted"
         >
           <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
           </svg>
-          <span className="hidden sm:inline">Xóa</span>
+          <span className="hidden sm:inline">Xóa sổ</span>
         </button>
       </div>
 
-      {/* Vùng tin nhắn */}
-      <div ref={khungRef} className="flex-1 overflow-y-auto bg-[#F8FAFE] px-3 py-4 sm:px-6 sm:py-6">
-        <div className={`${cot} space-y-4`}>
+      {/* Vùng tin nhắn — các tờ note dán trên bảng */}
+      <div ref={khungRef} className="relative flex-1 overflow-y-auto px-3 py-5 sm:px-6 sm:py-7">
+        <div className={`${cot} space-y-5`}>
           {tinNhans.map((t, i) => {
             if (t.tuAi === "ket-qua") {
               return (
                 <div key={`ket-qua-${t.id}`} id={`msg-${t.id}`} className="flex justify-start">
                   {t.dangChay ? (
-                    <p className="min-w-[220px] max-w-full rounded-2xl rounded-tl-md border border-stone-900/10 bg-white px-4 py-3 text-[15px] text-stone-500 shadow-sm">
-                      <span className="animate-pulse">
+                    <div className="min-w-[220px] max-w-full -rotate-[0.6deg] rounded-[6px] border border-ink/20 bg-surface px-4 py-3 shadow-[0_3px_0_rgba(58,49,40,0.10)]">
+                      <p className="sk-hand mb-1 text-[14px] leading-none text-brown">Cú đang viết:</p>
+                      <p className="animate-pulse text-[14px] text-muted">
                         🦉 {t.trangThai ?? "Cú Đậu đang phân tích và chuẩn bị lộ trình cho bạn nhé…"}
-                      </span>
-                    </p>
+                      </p>
+                    </div>
                   ) : t.loi ? (
-                    <p className="max-w-full rounded-2xl border border-red-500/30 bg-red-50 px-4 py-3 text-[15px] font-medium text-red-700">
+                    <p className="max-w-full -rotate-[0.6deg] rounded-[6px] border border-red-500/30 bg-red-50 px-4 py-3 text-[14px] font-medium text-red-700 shadow-[0_3px_0_rgba(58,49,40,0.10)]">
                       ⚠️ {t.loi}
                     </p>
                   ) : t.result ? (
@@ -684,7 +686,7 @@ export default function ChatBot() {
                       <CareerResult result={t.result} tieuDe="Kết quả tư vấn nhanh" />
                     </div>
                   ) : (
-                    <p className="max-w-full rounded-2xl border border-red-500/30 bg-red-50 px-4 py-3 text-[15px] font-medium text-red-700">
+                    <p className="max-w-full -rotate-[0.6deg] rounded-[6px] border border-red-500/30 bg-red-50 px-4 py-3 text-[14px] font-medium text-red-700 shadow-[0_3px_0_rgba(58,49,40,0.10)]">
                       ⚠️ Đã có lỗi xảy ra, vui lòng thử lại.
                     </p>
                   )}
@@ -698,46 +700,53 @@ export default function ChatBot() {
                 className={`flex ${t.tuAi === "ban" ? "justify-end" : "justify-start"}`}
               >
                 {t.tuAi === "ban" ? (
-                  <p className="max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-md bg-blue-600 px-4 py-2.5 text-base leading-relaxed text-white sm:max-w-[80%]">
-                    {t.noiDung}
-                  </p>
-                ) : (
-                  <div className="chat-md max-w-[94%] break-words rounded-2xl rounded-tl-md border border-stone-900/10 bg-white px-4 py-3 text-base leading-relaxed text-stone-900 shadow-sm sm:max-w-[88%]">
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm, remarkMath]}
-                      rehypePlugins={[rehypeKatex]}
-                      components={{
-                        a: ({ href, children }) => (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-2"
-                          >
-                            {children}
-                          </a>
-                        ),
-                      }}
-                    >
+                  <div className="max-w-[88%] sm:max-w-[80%]" style={{ transform: "rotate(0.7deg)" }}>
+                    <p className="sk-hand mb-1 text-right text-[14px] leading-none text-brown">Bạn hỏi:</p>
+                    <p className="whitespace-pre-wrap break-words rounded-[6px] border border-ink/20 bg-[#f6e3ae] px-4 py-3 text-[15px] leading-relaxed text-ink shadow-[0_3px_0_rgba(58,49,40,0.12)]">
                       {t.noiDung}
-                    </ReactMarkdown>
+                    </p>
+                  </div>
+                ) : (
+                  <div className="max-w-[94%] sm:max-w-[88%]" style={{ transform: "rotate(-0.5deg)" }}>
+                    <p className="sk-hand mb-1 text-[14px] leading-none text-brown">Cú nhắn:</p>
+                    <div className="chat-md break-words rounded-[6px] border border-ink/20 bg-surface px-4 py-3 text-[15px] leading-relaxed text-ink shadow-[0_3px_0_rgba(58,49,40,0.10)]">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm, remarkMath]}
+                        rehypePlugins={[rehypeKatex]}
+                        components={{
+                          a: ({ href, children }) => (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-semibold text-brown underline decoration-mustard underline-offset-2"
+                            >
+                              {children}
+                            </a>
+                          ),
+                        }}
+                      >
+                        {t.noiDung}
+                      </ReactMarkdown>
+                    </div>
                   </div>
                 )}
               </div>
             );
           })}
           {dangGo && (
-            <div className="flex justify-start">
-              <p className="rounded-2xl rounded-tl-md border border-stone-900/10 bg-white px-4 py-3 text-base text-stone-500 shadow-sm">
-                <span className="animate-pulse">Đang trả lời…</span>
-              </p>
+            <div className="flex justify-start" style={{ transform: "rotate(-0.5deg)" }}>
+              <div className="rounded-[6px] border border-ink/20 bg-surface px-4 py-3 shadow-[0_3px_0_rgba(58,49,40,0.10)]">
+                <p className="sk-hand mb-1 text-[14px] leading-none text-brown">Cú đang viết:</p>
+                <p className="animate-pulse text-[14px] text-muted">Đang trả lời…</p>
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Thanh nhập */}
-      <form onSubmit={gui} className="border-t border-stone-900/10 bg-white px-3 pb-2.5 pt-2 sm:px-6 sm:pb-3">
+      {/* Thanh nhập — tờ note để viết tiếp */}
+      <form onSubmit={gui} className="border-t-[1.5px] border-dashed border-ink/25 px-3 pb-3 pt-3 sm:px-6 sm:pb-4">
         <div className={cot}>
           {!daDienSurvey && !surveyMsg && (
             <div className="mb-2 flex items-center">
@@ -745,36 +754,37 @@ export default function ChatBot() {
                 type="button"
                 onClick={batDauSurvey}
                 disabled={dangGo}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-blue-600/25 bg-blue-50 px-3.5 text-[13px] font-semibold text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="sk-pill inline-flex h-9 items-center gap-1.5 px-3.5 text-[13px] font-semibold text-ink"
+                style={{ background: "#f6e3ae", borderColor: "#c9a227" }}
               >
                 <span aria-hidden>📋</span>
                 Tư vấn nhanh bằng phiếu khảo sát
               </button>
             </div>
           )}
-          <div className="flex items-center gap-2 rounded-2xl border border-stone-900/15 bg-[#F4F8FE] py-1.5 pl-4 pr-1.5 transition focus-within:border-blue-500/70 focus-within:bg-white">
+          <div className="relative flex items-center gap-2 rounded-[8px] border border-ink/25 bg-surface py-1.5 pl-4 pr-2 shadow-[0_3px_0_rgba(58,49,40,0.10)] transition focus-within:border-brown">
             <input
               value={nhap}
               maxLength={2000}
               onChange={(e) => setNhap(e.target.value)}
-              placeholder="Nhập tin nhắn…"
+              placeholder="Viết tiếp vào sổ cho Cú nghe…"
               aria-label="Nhập tin nhắn"
               enterKeyHint="send"
-              className="h-11 w-full min-w-0 bg-transparent text-base text-stone-900 outline-none placeholder:text-stone-400"
+              className="h-11 w-full min-w-0 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
             />
             <button
               type="submit"
               aria-label="Gửi tin nhắn"
               disabled={!nhap.trim() || dangGo}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/25 bg-brown text-white transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
               <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </button>
           </div>
-          <p className="mt-1.5 hidden text-[11.5px] leading-snug text-stone-500 sm:block">
-            Trợ lý AI có thể sai sót — kết quả chỉ mang tính tham khảo, không thay thế tư vấn trực tiếp từ thầy cô.
+          <p className="sk-hand mt-2 hidden text-[14px] leading-snug text-muted sm:block">
+            Cú có thể nhầm — nhớ hỏi thầy cô thêm nha.
           </p>
         </div>
       </form>
@@ -791,7 +801,7 @@ export default function ChatBot() {
           className="absolute inset-0 bg-stone-950/60 backdrop-blur-[2px]"
           onClick={() => setSurveyMsg(null)}
         />
-        <div className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[14px] border-[2px] border-ink/70 bg-paper-2 shadow-2xl">
           <div className="flex-1 overflow-y-auto">
             <SurveyCard
               survey={surveyMsg.survey}
