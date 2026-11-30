@@ -215,6 +215,44 @@ h1, h2, h3, h4 {
 }
 .spot-hien { animation: spot-hien 0.35s ease-out; }
 
+/* ---------- Cảnh Cú: chuyển động nét tay, không phải máy móc ---------- */
+@keyframes cozy-bob {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-6px) rotate(0.6deg); }
+}
+.cozy-bob { animation: cozy-bob 5.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+
+@keyframes cozy-steam {
+  0% { opacity: 0; transform: translateY(5px) scaleX(0.9); }
+  35% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-14px) scaleX(1.1); }
+}
+.cozy-steam { animation: cozy-steam 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+
+@keyframes cozy-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+.cozy-sway { animation: cozy-sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+
+@keyframes cozy-tail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(16deg); }
+}
+.cozy-tail { animation: cozy-tail 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+
+@keyframes cozy-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.75) rotate(-8deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(8deg); }
+}
+.cozy-twinkle { animation: cozy-twinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes cozy-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.cozy-glow { animation: cozy-glow 3.6s ease-in-out infinite; }
+
 /* ---------- Markdown trong khung chat ---------- */
 .chat-md > :first-child { margin-top: 0; }
 .chat-md > :last-child { margin-bottom: 0; }

@@ -75,14 +75,15 @@ export default function Home() {
                 Chào bạn, mình là Cú
               </p>
               <h1 className="mt-4 font-display text-[clamp(2.6rem,5vw,4.4rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink">
-                Chọn ngành{" "}
-                <span className="sk-highlight">không cần đoán.</span>
+                Chọn đúng ngành
+                <br />
+                <span className="sk-highlight">Đi đúng đường</span>
               </h1>
             </div>
             <div className="flex min-w-0 flex-col gap-4 lg:w-[380px] lg:pb-2">
               <p className="text-[17px] leading-relaxed text-muted">
-                1.129 ngành, 282 trường — Cú chỉ cho bạn chỗ bắt đầu từ tính cách, sở thích đến
-                điểm số.
+                Một lần chọn sai đánh đổi bằng nhiều năm tháng. Hiểu rõ bản thân ngay từ bây giờ -
+                Cú Đậu đồng hành cùng bạn.
               </p>
               <Link
                 id="bat-dau-trac-nghiem"
@@ -119,65 +120,36 @@ export default function Home() {
           </div>
         </section>
 
-        {/* CON SỐ THẬT — type moment, không card-trong-card */}
-        <section id="so-lieu" className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:py-20">
-          <div className="border-b border-line pb-5">
-            <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.4rem)] font-semibold leading-tight text-ink">
-              Con số thật để bạn khỏi đoán
-            </h2>
-            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
-              Dữ liệu tra cứu được gom từ đề án tuyển sinh. Luôn đối chiếu website chính thức của
-              trường trước khi nộp nguyện vọng.
-            </p>
-          </div>
-          <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
-            {[
-              ["1.129", "ngành học", "#9d563c"],
-              ["282", "trường đại học", "#3a7466"],
-              ["298", "tổ hợp môn", "#3f6f8f"],
-              ["268", "đề án tuyển sinh", "#8a6410"],
-            ].map(([so, nhan, mau]) => (
-              <div key={nhan}>
-                <p
-                  className="so-bang font-display text-[clamp(2.6rem,5vw,4rem)] font-semibold leading-none tracking-[-0.04em]"
-                  style={{ color: mau }}
-                >
-                  {so}
-                </p>
-                <p className="sk-hand mt-2 text-[16px] leading-none text-muted">{nhan}</p>
-              </div>
-            ))}
+        {/* LỊCH THI — ưu tiên đẩy lên trước tin tức */}
+        <section id="lich-thi" className="border-y border-line bg-paper-2 py-14 lg:py-16">
+          <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+            <div className="border-b border-line pb-5">
+              <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.4rem)] font-semibold leading-tight text-ink">
+                Đếm ngược kỳ thi 2027
+              </h2>
+              <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
+                Lịch dự kiến — Cú sẽ cập nhật khi có thông tin chính thức. Bấm vào từng môn để xem
+                riêng.
+              </p>
+            </div>
+            <div className="mt-8">
+              <ExamCountdown />
+            </div>
           </div>
         </section>
 
         {/* TIN TUYỂN SINH */}
-        <section id="tin-tuc" className="border-y border-line bg-paper-2 py-14 lg:py-16">
-          <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+        <section id="tin-tuc" className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:py-20">
+          <div className="border-b border-line pb-5">
             <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.4rem)] font-semibold leading-tight text-ink">
               Tin tuyển sinh &amp; giáo dục
             </h2>
             <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
               Cú chọn lọc vài tin đáng chú ý để bạn khỏi lùng sục khắp nơi.
             </p>
-            <div className="mt-8">
-              <TinTuc />
-            </div>
-          </div>
-        </section>
-
-        {/* LỊCH THI */}
-        <section id="lich-thi" className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 lg:py-20">
-          <div className="border-b border-line pb-5">
-            <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.4rem)] font-semibold leading-tight text-ink">
-              Đếm ngược kỳ thi 2027
-            </h2>
-            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
-              Lịch dự kiến — Cú sẽ cập nhật khi có thông tin chính thức. Bấm vào từng môn để xem
-              riêng.
-            </p>
           </div>
           <div className="mt-8">
-            <ExamCountdown />
+            <TinTuc />
           </div>
         </section>
       </main>
