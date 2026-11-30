@@ -2,6 +2,7 @@ import diemChuanData from "@/data/tra-cuu/diem-chuan.json";
 import deAnData from "@/data/tra-cuu/de-an.json";
 import indexNganhData from "@/data/tra-cuu/index-nganh.json";
 import toHopData from "@/data/tra-cuu/to-hop.json";
+import toHopMonData from "@/data/tra-cuu/to-hop-mon.json";
 import truongData from "@/data/tra-cuu/truong.json";
 
 export type MucDiem = {
@@ -68,6 +69,81 @@ const DE_AN = deAnData as MucDeAn[];
 export const DANH_SACH_NGANH = indexNganhData as MucNganhIndex[];
 export const DANH_SACH_TRUONG = truongData as MucTruong[];
 export const DANH_SACH_TO_HOP = toHopData as MucToHop[];
+
+export type MucToHopMon = {
+  ma: string;
+  mon: string[];
+  tom_tat?: string;
+  link?: string;
+};
+
+/** Bảng mã tổ hợp → danh sách môn thi (bỏ các mã chưa có dữ liệu môn). */
+export const DANH_SACH_TO_HOP_MON = (toHopMonData as MucToHopMon[]).filter(
+  (t) => Array.isArray(t.mon) && t.mon.length > 0,
+);
+
+/** Tên môn viết tắt học sinh hay dùng → tên môn chuẩn trong dữ liệu. */
+const TEN_MON_VIET_TAT: { [vietTat: string]: string } = {
+  toan: "toan",
+  ly: "vat li",
+  li: "vat li",
+  "vat ly": "vat li",
+  hoa: "hoa hoc",
+  sinh: "sinh hoc",
+  tin: "tin hoc",
+  van: "ngu van",
+  su: "lich su",
+  dia: "dia li",
+  "dia ly": "dia li",
+  anh: "tieng anh",
+  gdcd: "giao duc cong dan",
+  gdktpl: "giao duc kinh te va phap luat",
+  "cong nghe": "cong nghe",
+  "am nhac": "am nhac",
+  "my thuat": "my thuat",
+  "the duc": "the duc",
+  "giao duc quoc phong": "giao duc quoc phong",
+};
+
+function coCum(q: string, cum: string): boolean {
+  const re = new RegExp(`(^| )${cum.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( |$)`);
+  return re.test(q);
+}
+
+/**
+ * Tìm các tổ hợp liên quan tới câu hỏi của học sinh:
+ * - Nếu câu có mã tổ hợp (A02, X06, D01…) thì trả đúng các mã đó.
+ * - Nếu câu liệt kê từ 2 môn trở lên thì trả các tổ hợp chứa đủ các môn đó.
+ */
+export function timToHopTheoMon(cauHoi: string, gioiHan = 8): MucToHopMon[] {
+  const q = boDau(cauHoi);
+  if (!q) return [];
+
+  const maTrongCau = new Set(
+    (q.match(/(^| )[a-z]{1,3}[0-9]{1,2}( |$)/g) ?? []).map((s) =>
+      s.trim().toUpperCase(),
+    ),
+  );
+  if (maTrongCau.size > 0) {
+    const theoMa = DANH_SACH_TO_HOP_MON.filter((t) => maTrongCau.has(t.ma));
+    if (theoMa.length > 0) return theoMa.slice(0, gioiHan);
+  }
+
+  const monTrongCau = new Set<string>();
+  const hoiVeToHop = /(^| )(khoi|to hop|mon|thi|ma)( |$)/.test(q);
+  if (hoiVeToHop) {
+    for (const [vietTat, chuan] of Object.entries(TEN_MON_VIET_TAT)) {
+      if (coCum(q, vietTat)) monTrongCau.add(chuan);
+    }
+  }
+  if (monTrongCau.size < 2) return [];
+
+  const khop = DANH_SACH_TO_HOP_MON.filter((t) => {
+    const tap = new Set(t.mon.map((m) => boDau(m)));
+    return [...monTrongCau].every((m) => tap.has(m));
+  });
+  return khop.slice(0, gioiHan);
+}
 
 export function boDau(s: string): string {
   return String(s || "")

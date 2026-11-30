@@ -1,6 +1,7 @@
 import type { KhoiThi, NganhNghe, TruongDH, LopInfo, FormData } from "./types";
+import type { MucToHopMon } from "./tra-cuu";
 
-export const PROMPT_VERSION = "2.1";
+export const PROMPT_VERSION = "2.2";
 
 export type CheDoDoLuong = "grounded" | "baseline";
 
@@ -81,6 +82,16 @@ export type DongTraCuu = {
   diem2025: number | null;
   diem2024: number | null;
 };
+
+export function buildToHopContext(rows: MucToHopMon[]): string {
+  if (rows.length === 0) return "";
+  return [
+    `5) BẢNG MÃ TỔ HỢP CHÍNH XÁC (trích từ dữ liệu tra cứu — CHỈ dùng bảng này, không suy đoán):`,
+    ...rows.map((r) => `- ${r.ma} = ${r.mon.join(", ")}`),
+    `Khi học sinh hỏi một mã tổ hợp gồm những môn nào, hoặc liệt kê các môn và hỏi thuộc tổ hợp nào: trả lời đúng theo bảng trên.`,
+    `TUYỆT ĐỐI không gán môn vào một mã không có trong bảng, không đoán mã tổ hợp. Nếu không có dữ liệu thì nói "mình chưa có dữ liệu về tổ hợp này".`,
+  ].join("\n");
+}
 
 export function buildTraCuuContext(rows: DongTraCuu[]): string {
   if (rows.length === 0) return "";
@@ -174,6 +185,7 @@ CHÍNH XÁC VỚI THỰC TẾ TUYỂN SINH VIỆT NAM HIỆN HÀNH:
 - Hiểu đúng phương án thi tốt nghiệp THPT từ năm 2025 theo chương trình GDPT 2018: thi 4 môn gồm 2 môn bắt buộc (Toán, Ngữ văn) và 2 môn tự chọn trong các môn đã học.
 - Nắm rõ các phương thức tuyển sinh thực tế: Điểm thi tốt nghiệp THPT, kỳ thi Đánh giá năng lực (HSA của ĐHQGHN, ĐHQG-HCM), Đánh giá tư duy (TSA của ĐH Bách Khoa Hà Nội), xét học bạ kết hợp...
 - Mọi dữ liệu về điểm chuẩn, tổ hợp môn, trường đại học: Tuyệt đối chính xác dựa trên dữ liệu tra cứu và đề án tuyển sinh được cung cấp, không tự bịa đặt số liệu.
+- Mã tổ hợp môn (A00, A01, A02, X06...): CHỈ khẳng định khi có trong bảng tổ hợp do hệ thống cung cấp. Nếu không có bảng, tuyệt đối không đoán mã — hãy nói "mình cần kiểm tra lại dữ liệu tổ hợp".
 
 PHẠM VI TRẢ LỜI (QUAN TRỌNG NHẤT — BẮT BUỘC TUÂN THỦ):
 - Bạn CHỈ trả lời các câu hỏi liên quan đến: học tập, môn học, khối/tổ hợp thi, điểm chuẩn, ngành nghề, trường đại học/cao đẳng, lộ trình học, tuyển sinh, tâm lý học đường.
