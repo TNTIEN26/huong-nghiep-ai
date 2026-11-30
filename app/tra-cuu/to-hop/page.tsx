@@ -113,11 +113,12 @@ export default function TraCuuToHopPage() {
       <SiteNav active="tra-cuu" />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-10 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Tra cứu</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Tra cứu tổ hợp môn</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-500">
-          {DS.length} tổ hợp xét tuyển có dữ liệu. Xem mã nào được bao nhiêu trường dùng, tuyển ngành gì
-          và điểm chuẩn dao động bao nhiêu.
+        <p className="sk-hand text-[16px] leading-none text-terracotta">Tra cứu · {DS.length} tổ hợp</p>
+        <h1 className="mt-2 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] font-semibold leading-tight text-ink">
+          Tổ hợp môn
+        </h1>
+        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
+          Xem mã nào được bao nhiêu trường dùng, tuyển ngành gì và điểm chuẩn dao động bao nhiêu.
         </p>
 
         <section className="mt-8 rounded-2xl border border-stone-900/10 bg-white p-5 sm:p-6">

@@ -1013,18 +1013,18 @@ export default function TinhDiemPage() {
       <SiteNav active="tinh-diem" />
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-3 py-6 sm:px-8 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-brown">
-              Công cụ tính điểm
-            </p>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Tính điểm</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+            <p className="sk-hand text-[16px] leading-none text-terracotta">Cú tính cùng bạn</p>
+            <h1 className="mt-2 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] font-semibold leading-tight text-ink">
+              Tính điểm
+            </h1>
+            <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
               Làm theo thứ tự 3 bước bên dưới. Kết quả chỉ mang tính tham khảo.
             </p>
           </div>
-          <p className="hidden text-xs font-semibold text-muted sm:block">
-            Thang điểm 10 · 0–30
+          <p className="sk-hand hidden text-[15px] leading-none text-muted sm:block">
+            thang 10 · 0–30
           </p>
         </div>
 

@@ -100,13 +100,12 @@ export default function TraCuuDeAnPage() {
       <SiteNav active="tra-cuu" />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-10 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Tra cứu</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Tra cứu đề án tuyển sinh
+        <p className="sk-hand text-[16px] leading-none text-terracotta">Tra cứu · {DS.length} trường</p>
+        <h1 className="mt-2 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] font-semibold leading-tight text-ink">
+          Đề án tuyển sinh
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-500">
-          {DS.length} trường có dữ liệu đề án. Bấm vào trường để xem toàn văn đề án, phương án tuyển sinh
-          và điểm chuẩn các năm.
+        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">
+          Bấm vào trường để xem toàn văn đề án, phương án tuyển sinh và điểm chuẩn các năm.
         </p>
 
         <div className="mt-7 max-w-3xl">

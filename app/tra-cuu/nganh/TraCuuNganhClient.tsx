@@ -96,8 +96,10 @@ export default function TraCuuNganhClient({
       <SiteNav active="tra-cuu" />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-10 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brown">Tra cứu</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Tra cứu ngành học</h1>
+        <p className="sk-hand text-[16px] leading-none text-terracotta">Tra cứu · {DS.length} ngành</p>
+        <h1 className="mt-2 font-display text-[clamp(1.9rem,3.6vw,2.8rem)] font-semibold leading-tight text-ink">
+          Ngành học
+        </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           {DS.length} ngành theo dữ liệu tuyển sinh 2026 (dùng điểm 2025 khi ngành chưa công bố 2026). Xem ngành nào có bao nhiêu trường đào tạo,
           điểm chuẩn từ đâu đến đâu và xét tuyển bằng tổ hợp nào.
