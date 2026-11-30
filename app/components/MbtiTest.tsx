@@ -399,6 +399,8 @@ export default function MbtiTest({
 
     return (
       <div className="mx-auto max-w-2xl">
+        {/* chấm nhỏ accents */}
+        <span className="absolute -top-2 right-2 text-[0.8em] opacity-20">✎</span>
         <div className="flex items-center justify-between text-xs font-bold text-stone-400">
           <span>
             Câu {current + 1} / {SO_CAU}
@@ -475,6 +477,8 @@ export default function MbtiTest({
 
     return (
       <div className="mx-auto max-w-4xl space-y-6">
+        {/* chấm nhỏ accents */}
+        <span className="absolute -top-2 left-2 text-[0.8em] opacity-20">✎</span>
         <section className="overflow-hidden rounded-2xl border border-stone-900/10 bg-white shadow-sm">
           <div className="bg-ink p-6 text-white sm:p-8">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/75">
