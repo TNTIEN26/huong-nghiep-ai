@@ -15,9 +15,33 @@ function MindMap() {
     { ten: "Tìm hiểu trường đại học", ghi: "282 trường", href: "/tra-cuu/de-an", mau: "var(--color-mustard)", x: 600, y: 150 },
   ];
 
+  const theNhanh = (n: (typeof nhanh)[number], mobile: boolean) => (
+    <Link
+      href={n.href}
+      className={`sk-pill z-10 flex min-h-[56px] flex-col justify-center px-4 py-2 text-left ${
+        mobile ? "w-full px-3" : "absolute hidden w-[220px] sm:flex"
+      }`}
+      style={{
+        borderColor: n.mau,
+        ...(mobile
+          ? {}
+          : {
+              left: `calc(${(n.x / 960) * 100}% - 0px)`,
+              top: `calc(${(n.y / 260) * 100}% - 0px)`,
+            }),
+      }}
+    >
+      <span className="text-[13px] font-bold leading-tight text-ink">{n.ten}</span>
+      <span className="sk-hand mt-0.5 text-[14px] leading-none" style={{ color: n.mau }}>
+        {n.ghi}
+      </span>
+    </Link>
+  );
+
   return (
-    <div className="sk-grid relative h-[260px] w-full overflow-hidden rounded-[20px] border-[1.5px] border-line sm:h-[280px]">
-      <svg viewBox="0 0 960 260" className="absolute inset-0 h-full w-full" aria-hidden>
+    <div className="sk-grid relative w-full overflow-hidden rounded-[20px] border-[1.5px] border-line sm:h-[280px]">
+      {/* sơ đồ nối — chỉ hiện trên màn hình lớn */}
+      <svg viewBox="0 0 960 260" className="absolute inset-0 hidden h-full w-full sm:block" aria-hidden>
         <g fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round">
           <path d="M480 130C400 130 360 76 256 76" />
           <path d="M480 130C400 130 360 196 256 196" />
@@ -34,29 +58,24 @@ function MindMap() {
         </g>
       </svg>
 
-      {/*中心 Cú */}
-      <div className="absolute left-1/2 top-1/2 z-10 flex w-[132px] -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+      {/* MOBILE — Cú ở giữa, 4 nhánh xếp 2 cột cân đối */}
+      <div className="flex flex-col items-center gap-4 px-4 py-6 sm:hidden">
+        <div className="flex flex-col items-center">
+          <MascotOwl src="/cudem.png" bay={false} className="h-20 w-20" />
+          <span className="sk-hand mt-1 text-[15px] leading-none text-ink">bắt đầu từ Cú</span>
+        </div>
+        <div className="grid w-full grid-cols-2 gap-2.5">
+          {nhanh.map((n) => <div key={n.ten}>{theNhanh(n, true)}</div>)}
+        </div>
+      </div>
+
+      {/* DESKTOP — Cú ở giữa sơ đồ */}
+      <div className="absolute left-1/2 top-1/2 z-10 hidden w-[132px] -translate-x-1/2 -translate-y-1/2 flex-col items-center sm:flex">
         <MascotOwl src="/cudem.png" bay={false} className="h-20 w-20" />
         <span className="sk-hand mt-1 text-[15px] leading-none text-ink">bắt đầu từ Cú</span>
       </div>
 
-      {nhanh.map((n) => (
-        <Link
-          key={n.ten}
-          href={n.href}
-          className="sk-pill absolute z-10 flex min-h-[56px] w-[220px] flex-col justify-center px-4 py-2 text-left"
-          style={{
-            left: `calc(${(n.x / 960) * 100}% - 0px)`,
-            top: `calc(${(n.y / 260) * 100}% - 0px)`,
-            borderColor: n.mau,
-          }}
-        >
-          <span className="text-[13px] font-bold leading-tight text-ink">{n.ten}</span>
-          <span className="sk-hand mt-0.5 text-[14px] leading-none" style={{ color: n.mau }}>
-            {n.ghi}
-          </span>
-        </Link>
-      ))}
+      {nhanh.map((n) => <div key={n.ten}>{theNhanh(n, false)}</div>)}
     </div>
   );
 }
