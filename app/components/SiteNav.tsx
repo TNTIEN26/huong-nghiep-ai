@@ -91,7 +91,7 @@ export default function SiteNav({ active }: { active?: MucNav }) {
   }, []);
 
   const chung =
-    "relative flex min-h-[44px] cursor-pointer items-center justify-center whitespace-nowrap px-0 text-center text-[11px] font-semibold leading-none transition max-[359px]:text-[9px] md:min-h-0 md:px-4 md:py-2 md:text-[14px]";
+    "relative flex min-h-[44px] cursor-pointer items-center justify-center whitespace-nowrap px-0.5 text-center text-[10px] font-semibold leading-none transition max-[359px]:text-[9px] md:min-h-0 md:px-4 md:py-2 md:text-[14px]";
   const thuong = `${chung} text-muted hover:text-ink`;
   const dangXem = `${chung} text-ink`;
 
@@ -121,7 +121,7 @@ export default function SiteNav({ active }: { active?: MucNav }) {
         >
           <div
             inert={an}
-            className={`grid min-h-0 grid-cols-5 gap-0 md:flex md:flex-1 md:items-center md:justify-end md:overflow-visible ${
+            className={`flex min-h-0 items-center justify-between gap-0.5 md:flex md:flex-1 md:items-center md:justify-end md:gap-7 md:overflow-visible ${
               an ? "overflow-hidden" : "overflow-visible"
             }`}
           >
