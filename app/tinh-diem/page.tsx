@@ -242,7 +242,7 @@ function MucHocBa({
                         onChange={(e) => datDiem(mon, c, e.target.value)}
                         inputMode="decimal"
                         aria-label={`${mon} – ${NHAN_COT[c]}`}
-                        className="h-11 w-full min-w-0 rounded-lg border border-line bg-bg text-ink outline-none transition placeholder:font-normal placeholder:text-muted focus:border-brown focus:ring-2 focus:ring-brown/20"
+                        className={oDiem}
                       />
                     </td>
                   ))}
