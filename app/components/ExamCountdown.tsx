@@ -112,41 +112,52 @@ export default function ExamCountdown() {
           ))}
         </div>
 
-        {/* DANH SÁCH MÔN THI — ghi tay trên giấy */}
+        {/* DANH SÁCH MÔN THI — từng giọt note trên sổ */}
         <div className="mt-8 border-t-[1.5px] border-dashed border-ink/30 pt-5">
           <div className="flex items-baseline justify-between gap-3">
             <p className="font-display text-[17px] font-semibold text-ink">Lịch thi tổng quan 2027</p>
             <p className="sk-hand text-[15px] leading-none text-brown">bấm vào môn để đếm riêng</p>
           </div>
 
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {lichThi.map((m) => {
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            {lichThi.map((m, i) => {
               const active = dangXem.mon === m.mon;
               const quaRoi = daMount && m.at <= now;
+              const mau = GIAY_NOTE[i % GIAY_NOTE.length];
               return (
                 <li key={m.mon}>
                   <button
                     type="button"
                     onClick={() => setChon(m.mon)}
                     aria-pressed={active}
-                    className={`flex w-full min-h-[52px] items-center gap-3 rounded-[6px] border border-ink/20 px-3 py-2 text-left transition hover:-translate-y-0.5 ${
-                      active ? "bg-surface shadow-[0_2px_0_rgba(58,49,40,0.12)]" : "bg-surface/60"
+                    className={`relative group flex flex-col items-start gap-1.5 rounded-[6px] border border-ink/20 px-3 py-3 text-left transition shadow-[0_2px_0_rgba(58,49,40,0.08)] ${
+                      active
+                        ? "bg-surface shadow-[0_2px_0_rgba(58,49,40,0.14)]"
+                        : "bg-surface/50 hover:bg-surface hover:-translate-y-0.5"
                     }`}
+                    style={{
+                      backgroundColor: active ? "#ffffff" : mau.bg,
+                      transform: active ? "none" : `rotate(${mau.xoay})`,
+                    }}
                   >
-                    <span className="sk-hand w-[52px] shrink-0 text-[14px] leading-tight text-muted">
-                      {m.ngay}
-                      <br />
-                      {m.gio}
-                    </span>
-                    <span className="min-w-0 flex-1 text-[14px] font-bold leading-snug text-ink">
-                      {m.mon}
-                    </span>
-                    <span
-                      className={`sk-hand shrink-0 text-[14px] leading-none ${active ? "text-brown" : "text-muted"}`}
-                      aria-hidden
-                    >
-                      {active ? (quaRoi ? "✓ xong" : "★ đang đếm") : ""}
-                    </span>
+                    {/* ghim nhỏ */}
+                    <span aria-hidden className="absolute -top-1.5 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full border border-ink/30 bg-brown" />
+                    <div className="flex items-center gap-2">
+                      <span className="sk-hand w-[48px] shrink-0 text-[13px] leading-tight text-brown">
+                        {m.ngay}
+                        <br />
+                        {m.gio}
+                      </span>
+                      <span className="min-w-0 flex-1 text-[14px] font-bold leading-snug text-ink group-hover:text-ink">
+                        {m.mon}
+                      </span>
+                      <span
+                        className={`sk-hand text-[13px] leading-none ${active ? "text-brown" : "text-muted"}`}
+                        aria-hidden
+                      >
+                        {active ? (quaRoi ? "✓ xong" : "★ đang đếm") : ""}
+                      </span>
+                    </div>
                   </button>
                 </li>
               );
