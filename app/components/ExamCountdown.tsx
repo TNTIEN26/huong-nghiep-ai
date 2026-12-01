@@ -152,22 +152,29 @@ export default function ExamCountdown() {
               )}
             </p>
 
-            {/* 4 tờ note thời gian */}
-            <div className="grid grid-cols-2 gap-3">
-              {o.map(([so, label], i) => (
-                <div
-                  key={label}
-                  className="relative rounded-[6px] border border-ink/25 px-2 py-4 text-center shadow-[0_3px_0_rgba(58,49,40,0.12)]"
-                  style={{ background: GIAY_NOTE[i].bg, transform: `rotate(${GIAY_NOTE[i].xoay})` }}
-                >
-                  {/* ghim nhỏ */}
-                  <span aria-hidden className="absolute -top-2 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border border-ink/40 bg-brown" />
-                  <p className="so-bang whitespace-nowrap font-display text-[clamp(1.8rem,4vw,2.6rem)] font-semibold leading-none tracking-[-0.03em] text-ink">
-                    {so}
-                  </p>
-                  <p className="sk-hand mt-2 text-[16px] leading-none text-ink">{label}</p>
-                </div>
-              ))}
+            {/* 4 tờ note thời gian — xếp cột dọc như thẻ đánh dấu trang */}
+            <div className="flex flex-col gap-3">
+              {o.map(([so, label], i) => {
+                const mau = GIAY_NOTE[i].bg;
+                return (
+                  <div
+                    key={label}
+                    className="relative flex items-center gap-2 rounded-[6px] border border-ink/25 px-3 py-3 shadow-[0_3px_0_rgba(58,49,40,0.12)] max-w-xs sm:max-w-md"
+                    style={{ background: mau }}
+                  >
+                    {/* tab bookmark突起 */}
+                    <span aria-hidden className="absolute -top-2 left-2 h-3 w-8 rounded-t-[6px] border-l border-r border-ink/25" style={{ backgroundColor: mau }} />
+                    {/* ghim nhỏ */}
+                    <span aria-hidden className="absolute -top-2 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full border border-ink/30 bg-brown" />
+                    <div className="flex flex-col items-center text-center w-full">
+                      <p className="so-bang whitespace-nowrap font-display text-[clamp(1.8rem,4vw,2.6rem)] font-semibold leading-none tracking-[-0.03em] text-ink">
+                        {so}
+                      </p>
+                      <p className="sk-hand mt-1 text-[16px] leading-none text-ink">{label}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
