@@ -25,17 +25,26 @@ export default function SurveyCard({
 }: Props) {
   const [answers, setAnswers] = useState<SurveyAnswers>({});
   const [dangGui, setDangGui] = useState(false);
+  const [daThuGui, setDaThuGui] = useState(false);
 
-  const thieuBatBuoc = useMemo(() => {
-    if (!survey) return false;
-    return survey.questions.some((q) => {
+  const thieuIds = useMemo(() => {
+    const thieu = new Set<string>();
+    if (!survey) return thieu;
+    for (const q of survey.questions) {
+      if (q.bat_buoc !== true) continue;
       const v = answers[q.id];
-      if (q.bat_buoc !== true) return false;
-      if (q.type === "text") return typeof v !== "string" || v.trim() === "";
-      if (q.type === "multi") return !Array.isArray(v) || v.length === 0;
-      return v === undefined || v === null || v === "";
-    });
+      const trong =
+        q.type === "text"
+          ? typeof v !== "string" || v.trim() === ""
+          : q.type === "multi"
+            ? !Array.isArray(v) || v.length === 0
+            : v === undefined || v === null || v === "";
+      if (trong) thieu.add(q.id);
+    }
+    return thieu;
   }, [survey, answers]);
+
+  const thieuBatBuoc = thieuIds.size > 0;
 
   if (dangTao || !survey) {
     return (
@@ -72,7 +81,11 @@ export default function SurveyCard({
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (thieuBatBuoc || dangGui) return;
+    if (dangGui) return;
+    if (thieuBatBuoc) {
+      setDaThuGui(true);
+      return;
+    }
     setDangGui(true);
     onGui(answers);
   }
@@ -103,7 +116,13 @@ export default function SurveyCard({
 
       <div className="space-y-5">
         {survey.questions.map((q) => (
-          <CauHoi key={q.id} q={q} value={answers[q.id]} set={set} />
+          <CauHoi
+            key={q.id}
+            q={q}
+            value={answers[q.id]}
+            set={set}
+            thieu={daThuGui && thieuIds.has(q.id)}
+          />
         ))}
       </div>
 
@@ -112,15 +131,15 @@ export default function SurveyCard({
           ⚠️ {loi}
         </p>
       )}
-      {thieuBatBuoc && (
-        <p className="text-sm font-medium text-stone-500">
-          Vui lòng trả lời các câu có dấu * trước khi gửi.
+      {daThuGui && thieuBatBuoc && (
+        <p role="alert" className="text-sm font-medium text-red-700">
+          Vui lòng điền các câu được viền đỏ trước khi gửi.
         </p>
       )}
 
       <button
         type="submit"
-        disabled={thieuBatBuoc || dangGui}
+        disabled={dangGui}
         className="h-11 w-full rounded-xl bg-blue-600 px-6 text-[15px] font-bold text-white sm:w-auto sm:min-w-[220px] sm:float-right transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {dangGui ? "Đang phân tích, vui lòng chờ…" : "Gửi phiếu để tư vấn"}
@@ -134,18 +153,27 @@ function CauHoi({
   q,
   value,
   set,
+  thieu,
 }: {
   q: SurveyQuestion;
   value: SurveyAnswers[string];
   set: (id: string, value: string | string[] | number) => void;
+  thieu: boolean;
 }) {
   const batBuoc = q.bat_buoc ?? false;
   const tieuDe = (
-    <p className="text-base font-bold leading-snug text-stone-900">
+    <p
+      className={`text-base font-bold leading-snug ${
+        thieu ? "text-red-700" : "text-stone-900"
+      }`}
+    >
       {q.title}
-      {batBuoc && <span className="ml-1 text-blue-600">*</span>}
+      {batBuoc && (
+        <span className={`ml-1 ${thieu ? "text-red-600" : "text-blue-600"}`}>*</span>
+      )}
     </p>
   );
+  const vienDo = thieu ? "border-red-500 ring-2 ring-red-500/25" : "border-stone-900/10";
 
   switch (q.type) {
     case "lop": {
@@ -162,7 +190,7 @@ function CauHoi({
                 className={`h-10 rounded-lg px-4 text-sm font-semibold transition ${
                   value === l
                     ? "bg-stone-900 text-[#F4F8FE]"
-                    : "border border-stone-900/10 bg-white text-stone-600 hover:border-blue-400/60 hover:text-stone-900"
+                    : `border bg-white text-stone-600 hover:border-blue-400/60 hover:text-stone-900 ${vienDo}`
                 }`}
               >
                 {l}
@@ -190,7 +218,7 @@ function CauHoi({
                 className={`min-h-10 rounded-lg border px-4 py-2 text-sm font-semibold transition ${
                   arr.includes(opt)
                     ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-stone-900/10 bg-white text-stone-600 hover:border-blue-400/60 hover:text-stone-900"
+                    : `bg-white text-stone-600 hover:border-blue-400/60 hover:text-stone-900 ${vienDo}`
                 }`}
               >
                 {opt}
@@ -214,7 +242,7 @@ function CauHoi({
                 className={`min-h-10 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
                   value === opt
                     ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-stone-900/10 bg-white text-stone-600 hover:border-blue-400/60 hover:text-stone-900"
+                    : `bg-white text-stone-600 hover:border-blue-400/60 hover:text-stone-900 ${vienDo}`
                 }`}
               >
                 {opt}
@@ -239,7 +267,7 @@ function CauHoi({
                 className={`h-10 rounded-lg text-sm font-bold transition sm:w-10 ${
                   so === n
                     ? "bg-blue-600 text-white"
-                    : "border border-stone-900/10 bg-white text-stone-500 hover:border-blue-400/60"
+                    : `border bg-white text-stone-500 hover:border-blue-400/60 ${vienDo}`
                 }`}
               >
                 {n}
@@ -263,7 +291,11 @@ function CauHoi({
             value={typeof value === "string" ? value : ""}
             onChange={(e) => set(q.id, e.target.value)}
             placeholder={q.placeholder ?? "Viết ngắn gọn 1-3 câu…"}
-            className="mt-3 w-full resize-none rounded-xl border border-stone-900/15 bg-[#F4F8FE] p-3 text-base leading-relaxed text-stone-900 outline-none placeholder:text-stone-400 focus:border-blue-500/60"
+            className={`mt-3 w-full resize-none rounded-xl border p-3 text-base leading-relaxed text-stone-900 outline-none placeholder:text-stone-400 focus:border-blue-500/60 ${
+              thieu
+                ? "border-red-500 bg-red-50/40 ring-2 ring-red-500/25"
+                : "border-stone-900/15 bg-[#F4F8FE]"
+            }`}
           />
         </div>
       );

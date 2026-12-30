@@ -2,10 +2,6 @@ import type { FormData, Survey, SurveyAnswers, SurveyQuestion } from "./types";
 
 // Các lựa chọn phổ biến — AI nên dùng đúng nhãn này để mapping sang FormData chuẩn.
 export const LOP_OPTIONS: string[] = [
-  "Lớp 6",
-  "Lớp 7",
-  "Lớp 8",
-  "Lớp 9",
   "Lớp 10",
   "Lớp 11",
   "Lớp 12",
@@ -15,13 +11,14 @@ export const MON_HOC_OPTIONS: string[] = [
   "Toán",
   "Ngữ văn",
   "Tiếng Anh",
-  "Vật lý",
+  "Lịch sử",
+  "Vật lí",
   "Hóa học",
   "Sinh học",
-  "Lịch sử",
-  "Địa lý",
-  "GDCD",
+  "Địa lí",
+  "Giáo dục kinh tế và pháp luật",
   "Tin học",
+  "Công nghệ",
 ];
 
 export const SO_THICH_OPTIONS: string[] = [

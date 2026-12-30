@@ -253,8 +253,8 @@ export function buildSurveyPrompt(): string {
 YÊU CẦU PHIẾU KHẢO SÁT:
 - Tối đa 6 câu hỏi, viết bằng tiếng Việt, thân thiện, dễ hiểu với học sinh cấp 2 đến cấp 3.
 - BẮT BUỘC phải có ĐÚNG 5 câu với các id sau (không đổi tên id):
-  - "lop": type "lop" — hỏi lớp đang học (hệ thống tự hiện các nút Lớp 6 → Lớp 12, không cần "options").
-  - "mon_manh": type "multi" — các môn học giỏi nhất. options nên lấy trong: Toán, Ngữ văn, Tiếng Anh, Vật lý, Hóa học, Sinh học, Lịch sử, Địa lý, GDCD, Tin học.
+  - "lop": type "lop" — hỏi lớp đang học (hệ thống tự hiện các nút Lớp 10, Lớp 11, Lớp 12, không cần "options").
+  - "mon_manh": type "multi" — các môn học giỏi nhất. options nên lấy trong: Toán, Ngữ văn, Tiếng Anh, Lịch sử, Vật lí, Hóa học, Sinh học, Địa lí, Giáo dục kinh tế và pháp luật, Tin học, Công nghệ.
   - "mon_yeu": type "multi" — các môn còn yếu, dùng cùng danh sách môn như trên.
   - "so_thich": type "multi" — sở thích/hoạt động, options nên lấy trong: Máy tính, công nghệ; Đọc sách, viết lách; Vẽ, thiết kế, chụp ảnh; Chăm sóc người bệnh, người thân; Thuyết trình, nói trước đám đông; Lắp ráp, sửa chữa; Chăm sóc cây trồng, vật nuôi; Thể thao; Khám phá thiên nhiên; Kinh doanh, bán hàng; Nấu ăn, ẩm thực; Nghe nhạc, chơi nhạc cụ.
   - "tinh_cach": type "text" — yêu cầu học sinh tự mô tả ngắn tính cách, điểm đặc biệt, áp lực hoặc mong muốn (kèm "placeholder" gợi ý).
