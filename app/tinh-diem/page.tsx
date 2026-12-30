@@ -94,7 +94,7 @@ function parseDiemNhanh(v: string): number | null {
 }
 
 const DANH_MUC: { id: Muc; so: string; ten: string; moTa: string }[] = [
-  { id: "hocba", so: "1", ten: "Học bạ cấp 3", moTa: "11 môn × lớp 10, 11, 12 · 4 cách xét" },
+  { id: "hocba", so: "1", ten: "Học bạ cấp 3", moTa: "Toán, Văn + thêm môn · 4 cách xét" },
   { id: "totnghiep", so: "2", ten: "Xét tốt nghiệp", moTa: "Tự lấy TB 3 năm, nhập thêm 4 môn thi" },
   { id: "quydoi", so: "3", ten: "Quy đổi ĐGNL", moTa: "Đổi điểm HSA, V-ACT, TSA sang thang 30" },
 ];
@@ -146,16 +146,24 @@ function MucHocBa({
   const [pt, setPt] = useState("3-nam");
   const [heSo2, setHeSo2] = useState("");
   const [uuTien, setUuTien] = useState("");
+  const [monHien, setMonHien] = useState<string[]>(["Toán", "Ngữ văn"]);
+  const [moThem, setMoThem] = useState(false);
 
   const phuongThuc = PHUONG_THUC.find((x) => x.id === pt) ?? PHUONG_THUC[0];
   const cot = phuongThuc.cot;
+  const monConLai = MON_HOC.filter((m) => !monHien.includes(m));
+
+  const themMon = (mon: string) => {
+    setMonHien((cu) => [...cu, mon]);
+    setMoThem(false);
+  };
 
   const datDiem = (mon: string, c: Cot, v: string) => {
     setBang((cu) => ({ ...cu, [mon]: { ...(cu[mon] ?? {}), [c]: v } }));
   };
 
   // ĐTB từng môn trên các cột đang dùng; ô trống tính là 0.00
-  const monDiem = MON_HOC.map((mon) => {
+  const monDiem = monHien.map((mon) => {
     const o = bang[mon] ?? {};
     const coNhap = cot.some((c) => (o[c] ?? "").trim() !== "");
     const tong = cot.reduce((s, c) => s + (parseDiemNhanh(o[c] ?? "") ?? 0), 0);
@@ -225,7 +233,7 @@ function MucHocBa({
               </tr>
             </thead>
             <tbody>
-              {MON_HOC.map((mon, i) => (
+              {monHien.map((mon, i) => (
                 <tr key={mon} className={i % 2 ? "bg-[#F7FAFF]" : "bg-white"}>
                   <th
                     scope="row"
@@ -248,6 +256,46 @@ function MucHocBa({
                   ))}
                 </tr>
               ))}
+              {monConLai.length > 0 && (
+                <tr className="bg-white">
+                  <td colSpan={cot.length + 1} className="border-t border-line px-3 py-2.5">
+                    {!moThem ? (
+                      <button
+                        type="button"
+                        onClick={() => setMoThem(true)}
+                        aria-expanded={false}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-line px-3 py-1.5 text-[13px] font-bold text-blue-700 transition hover:border-blue-500 hover:bg-blue-50/50"
+                      >
+                        <span aria-hidden className="text-base leading-none">+</span>
+                        Thêm môn
+                      </button>
+                    ) : (
+                      <div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {monConLai.map((mon) => (
+                            <button
+                              key={mon}
+                              type="button"
+                              onClick={() => themMon(mon)}
+                              className="rounded-lg border border-line bg-bg px-2.5 py-1.5 text-[13px] font-semibold text-ink transition hover:border-blue-500 hover:text-blue-700"
+                            >
+                              + {mon}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setMoThem(false)}
+                          aria-expanded={true}
+                          className="mt-2 text-[12px] font-semibold text-muted hover:text-ink"
+                        >
+                          Đóng
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -280,7 +328,7 @@ function MucHocBa({
                 className="w-full rounded-xl border border-stone-900/10 bg-white px-4 py-3 text-[15px] font-bold text-stone-900 outline-none focus:border-blue-500/60"
               >
                 <option value="">Không nhân hệ số</option>
-                {MON_HOC.map((m) => (
+                {monHien.map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>
