@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 import SiteNav from "../components/SiteNav";
-import toHopMonData from "@/data/tra-cuu/to-hop-mon.json";
 
 type Muc = "hocba" | "totnghiep" | "quydoi";
 
@@ -57,30 +56,6 @@ const PHUONG_THUC: { id: string; ten: string; cot: Cot[]; ghiChu: string }[] = [
     ghiChu: "Cả năm lớp 11 (2 học kỳ) + học kỳ 1 lớp 12.",
   },
 ];
-
-const TO_HOP = toHopMonData as { ma: string; mon: string[] }[];
-
-function chuanHoaMon(s: string): string | null {
-  const k = s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-  if (k === "toan") return "Toán";
-  if (k === "van" || k === "ngu van") return "Ngữ văn";
-  if (k === "tieng anh" || k === "anh") return "Tiếng Anh";
-  if (k === "lich su") return "Lịch sử";
-  if (k === "dia li" || k === "dia ly" || k === "dia") return "Địa lí";
-  if (k.startsWith("gdkt") || k.startsWith("gdcd") || k === "giao duc kinh te va phap luat") return "GDKTPL";
-  if (k === "vat li" || k === "vat ly") return "Vật lí";
-  if (k === "hoa hoc" || k === "hoa") return "Hóa học";
-  if (k === "sinh hoc" || k === "sinh") return "Sinh học";
-  if (k === "tin hoc" || k === "tin") return "Tin học";
-  if (k.startsWith("cong nghe")) return "Công nghệ";
-  return null;
-}
 
 // Nhập nhanh kiểu tuyensinh247: 66 → 6.6, 625 → 6.25, 100 → 10.0
 function parseDiemNhanh(v: string): number | null {
@@ -144,8 +119,6 @@ function MucHocBa({
   tb3: string;
 }) {
   const [pt, setPt] = useState("3-nam");
-  const [heSo2, setHeSo2] = useState("");
-  const [uuTien, setUuTien] = useState("");
   const [monHien, setMonHien] = useState<string[]>(["Toán", "Ngữ văn"]);
   const [moThem, setMoThem] = useState(false);
 
@@ -169,33 +142,6 @@ function MucHocBa({
     const tong = cot.reduce((s, c) => s + (parseDiemNhanh(o[c] ?? "") ?? 0), 0);
     return { mon, coNhap, tb: tong / cot.length };
   });
-  const theoMon = new Map<string, { mon: string; coNhap: boolean; tb: number }>(
-    monDiem.map((x) => [x.mon, x]),
-  );
-
-  const u = Math.min(3, Math.max(0, parseDiemNhanh(uuTien) ?? 0));
-  const heSoKey = heSo2 === "" ? null : chuanHoaMon(heSo2);
-
-  const toHop: { ma: string; mon: string[]; diem: number; diemUt: number }[] = [];
-  for (const th of TO_HOP) {
-    const mons = th.mon.map(chuanHoaMon);
-    if (mons.some((m) => m === null)) continue;
-    const sach = mons as string[];
-    const dong = sach.map((m) => theoMon.get(m));
-    if (dong.some((d) => !d || !d.coNhap)) continue;
-    const viTriHeSo = heSoKey ? sach.indexOf(heSoKey) : -1;
-    if (heSoKey && viTriHeSo === -1) continue;
-    let diem = 0;
-    let toiDa = 30;
-    for (let i = 0; i < sach.length; i++) {
-      const x2 = i === viTriHeSo;
-      diem += (dong[i] as { tb: number }).tb * (x2 ? 2 : 1);
-      if (x2) toiDa += 10;
-    }
-    const diemUt = diem < 22.5 ? diem + u : diem + ((toiDa - diem) / 7.5) * u;
-    toHop.push({ ma: th.ma, mon: sach, diem, diemUt });
-  }
-  toHop.sort((a, b) => b.diemUt - a.diemUt);
 
   return (
     <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_420px]">
@@ -311,32 +257,6 @@ function MucHocBa({
         <div className="rounded-xl border-border-line bg-bg p-4">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Kết quả xét học bạ</p>
 
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-            <Nhan ten="Điểm ưu tiên (Ư.T, nếu có)">
-              <input
-                value={uuTien}
-                onChange={(e) => setUuTien(e.target.value)}
-                inputMode="decimal"
-                placeholder="VD: 0.5"
-                className={oNhap}
-              />
-            </Nhan>
-            <Nhan ten="Môn nhân hệ số 2 (nếu trường xét)">
-              <select
-                value={heSo2}
-                onChange={(e) => setHeSo2(e.target.value)}
-                className="w-full rounded-xl border border-stone-900/10 bg-white px-4 py-3 text-[15px] font-bold text-stone-900 outline-none focus:border-blue-500/60"
-              >
-                <option value="">Không nhân hệ số</option>
-                {monHien.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </Nhan>
-          </div>
-
           <div className="mt-4">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-stone-500">ĐTB từng môn</p>
             <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
@@ -386,44 +306,6 @@ function MucHocBa({
               </p>
             )}
           </div>
-
-          <div className="mt-5 border-t border-line pt-3">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
-              Điểm theo tổ hợp {toHop.length > 0 && `(${toHop.length})`}
-            </p>
-            {toHop.length === 0 ? (
-              <p className="mt-2 text-sm leading-relaxed text-stone-500">
-                Nhập điểm của ít nhất 3 môn có trong tổ hợp để xem điểm xét tuyển.
-              </p>
-            ) : (
-              <ul className="mt-2 max-h-80 space-y-1.5 overflow-y-auto pr-1">
-                {toHop.map((x) => (
-                  <li
-                    key={x.ma}
-                    className="flex items-baseline justify-between gap-2 rounded-md bg-white px-2.5 py-1.5"
-                  >
-                    <span className="min-w-0">
-                      <span className="text-sm font-bold text-blue-700">{x.ma}</span>
-                      <span className="ml-1.5 truncate text-xs text-stone-400">{x.mon.join(" · ")}</span>
-                    </span>
-                    <span className="shrink-0 tabular-nums text-sm font-black text-stone-900">
-                      {x.diemUt.toFixed(2)}
-                      {u > 0 && (
-                        <span className="ml-1 text-[10px] font-semibold text-stone-400">
-                          (gốc {x.diem.toFixed(2)})
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <p className="mt-3 text-[13px] leading-relaxed text-muted">
-            Tổ hợp = tổng ĐTB 3 môn (thang 30). Cộng ưu tiên: dưới 22.5 cộng thẳng; từ 22.5 trở lên cộng
-            [(tối đa − tổng)/7.5] × Ư.T. Kết quả tham khảo.
-          </p>
         </div>
       </aside>
     </div>
