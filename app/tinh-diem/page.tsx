@@ -8,6 +8,10 @@ type Muc = "hocba" | "totnghiep" | "quydoi";
 
 type Cot = "l10" | "l11" | "l12" | "hk1-12";
 type BangDiem = { [mon: string]: Partial<Record<Cot, string>> };
+type KetQuaHocBa = {
+  tbNam: { lop10: string; lop11: string; lop12: string };
+  tb3: string;
+};
 
 const MON_HOC = [
   "Toán",
@@ -81,6 +85,32 @@ function parseDiem(v: string, max = 10): number | null {
   return n;
 }
 
+// Chỉ tính trung bình các môn đã nhập điểm trong từng năm.
+function tinhKetQuaHocBa(bang: BangDiem): KetQuaHocBa {
+  const tbMotNam = (c: Cot): string => {
+    let tong = 0;
+    let dem = 0;
+    for (const mon of MON_HOC) {
+      const v = parseDiemNhanh(bang[mon]?.[c] ?? "");
+      if (v === null) continue;
+      tong += v;
+      dem += 1;
+    }
+    if (dem === 0) return "";
+    return (tong / dem).toFixed(2);
+  };
+  const tbNam = {
+    lop10: tbMotNam("l10"),
+    lop11: tbMotNam("l11"),
+    lop12: tbMotNam("l12"),
+  };
+  const ds = [tbNam.lop10, tbNam.lop11, tbNam.lop12].map((v) => parseDiem(v));
+  const tb3 = ds.every((d) => d !== null)
+    ? String(Math.round((((ds as number[])[0] + (ds as number[])[1] * 2 + (ds as number[])[2] * 3) / 6) * 100) / 100)
+    : "";
+  return { tbNam, tb3 };
+}
+
 const oNhap =
   "w-full rounded-xl border border-line bg-bg px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-muted focus:border-brown/60";
 
@@ -105,34 +135,54 @@ function KetQua({ tieuDe, so, nhanXet }: { tieuDe: string; so: string; nhanXet: 
 
 /* ---------- MỤC 1: HỌC BẠ ---------- */
 const oDiem =
-  "h-11 w-full min-w-0 rounded-lg border border-line bg-bg px-1 text-center text-base font-semibold tabular-nums text-ink outline-none transition placeholder:font-normal placeholder:text-muted focus:border-brown focus:ring-2 focus:ring-brown/20";
+  "h-11 w-full min-w-0 rounded-lg border px-1 text-center text-base font-semibold tabular-nums text-ink outline-none transition placeholder:font-normal placeholder:text-muted";
 
 function MucHocBa({
   bang,
   setBang,
-  tbNam,
-  tb3,
+  ketQua,
+  setKetQua,
 }: {
   bang: BangDiem;
   setBang: React.Dispatch<React.SetStateAction<BangDiem>>;
-  tbNam: { lop10: string; lop11: string; lop12: string };
-  tb3: string;
+  ketQua: KetQuaHocBa | null;
+  setKetQua: React.Dispatch<React.SetStateAction<KetQuaHocBa | null>>;
 }) {
   const [pt, setPt] = useState("3-nam");
   const [monHien, setMonHien] = useState<string[]>(["Toán", "Ngữ văn"]);
   const [moThem, setMoThem] = useState(false);
+  const [daThu, setDaThu] = useState(false);
 
   const phuongThuc = PHUONG_THUC.find((x) => x.id === pt) ?? PHUONG_THUC[0];
   const cot = phuongThuc.cot;
-  const monConLai = MON_HOC.filter((m) => !monHien.includes(m));
+  const monConLai = MON_HOC.filter((x) => !monHien.includes(x));
+  const thieu = (mon: string, c: Cot) =>
+    parseDiemNhanh(bang[mon]?.[c] ?? "") === null;
+  const conThieu = monHien.some((mon) => cot.some((c) => thieu(mon, c)));
 
   const themMon = (mon: string) => {
     setMonHien((cu) => [...cu, mon]);
+    setKetQua(null);
     setMoThem(false);
+  };
+
+  const chonPt = (id: string) => {
+    setPt(id);
+    setKetQua(null);
   };
 
   const datDiem = (mon: string, c: Cot, v: string) => {
     setBang((cu) => ({ ...cu, [mon]: { ...(cu[mon] ?? {}), [c]: v } }));
+    setKetQua(null);
+  };
+
+  const tinhDiem = () => {
+    setDaThu(true);
+    if (conThieu) {
+      setKetQua(null);
+      return;
+    }
+    setKetQua(tinhKetQuaHocBa(bang));
   };
 
   // ĐTB từng môn trên các cột đang dùng; ô trống tính là 0.00
@@ -152,7 +202,7 @@ function MucHocBa({
             <button
               key={x.id}
               type="button"
-              onClick={() => setPt(x.id)}
+              onClick={() => chonPt(x.id)}
               aria-pressed={pt === x.id}
               className={`flex min-h-[3.25rem] items-center justify-center rounded-xl px-2.5 py-2 text-center text-[13.5px] font-bold leading-snug transition sm:text-sm ${
                 pt === x.id
@@ -196,7 +246,12 @@ function MucHocBa({
                         onChange={(e) => datDiem(mon, c, e.target.value)}
                         inputMode="decimal"
                         aria-label={`${mon} – ${NHAN_COT[c]}`}
-                        className={oDiem}
+                        aria-invalid={daThu && thieu(mon, c)}
+                        className={`${oDiem} ${
+                          daThu && thieu(mon, c)
+                            ? "border-red-500 bg-red-50/40 ring-2 ring-red-500/25 focus:border-red-500 focus:ring-red-500/25"
+                            : "border-line bg-bg focus:border-brown focus:ring-2 focus:ring-brown/20"
+                        }`}
                       />
                     </td>
                   ))}
@@ -246,9 +301,24 @@ function MucHocBa({
           </table>
         </div>
 
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={tinhDiem}
+            className="rounded-xl bg-brown px-6 py-2.5 text-[15px] font-bold text-white transition hover:bg-ink"
+          >
+            Tính điểm
+          </button>
+          {daThu && conThieu && (
+            <p className="text-sm font-medium text-red-700">
+              Vui lòng nhập đầy đủ điểm các ô được viền đỏ (0–10).
+            </p>
+          )}
+        </div>
+
         <p className="mt-2 text-xs leading-relaxed text-stone-500">
-          Không bắt buộc nhập hết: ô để trống tính là <b>0.00</b> (chỉ nên bỏ trống môn không học/xét).
-          Mẹo nhập nhanh: <span className="tabular-nums">66</span> = 6.6,{" "}
+          Nhập đủ điểm các môn đang hiển thị cho từng cột của phương thức đang chọn rồi bấm{" "}
+          <b>Tính điểm</b>. Mẹo nhập nhanh: <span className="tabular-nums">66</span> = 6.6,{" "}
           <span className="tabular-nums">625</span> = 6.25, <span className="tabular-nums">100</span> = 10.0.
         </p>
       </div>
@@ -257,15 +327,19 @@ function MucHocBa({
         <div className="rounded-xl border-border-line bg-bg p-4">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Kết quả xét học bạ</p>
 
+          {!ketQua ? (
+            <p className="mt-3 text-sm leading-relaxed text-stone-500">
+              Nhập đầy đủ điểm rồi bấm “Tính điểm” để xem kết quả.
+            </p>
+          ) : (
+            <>
           <div className="mt-4">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-stone-500">ĐTB từng môn</p>
             <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
               {monDiem.map((x) => (
                 <li key={x.mon} className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-stone-600">{x.mon}</span>
-                  <span
-                    className={`tabular-nums font-bold ${x.coNhap ? "text-stone-900" : "text-stone-300"}`}
-                  >
+                  <span className="tabular-nums font-bold text-stone-900">
                     {x.tb.toFixed(2)}
                   </span>
                 </li>
@@ -273,39 +347,35 @@ function MucHocBa({
             </ul>
           </div>
 
-          {/* Điểm trung bình từng năm — chỉ tính các môn đã nhập điểm */}
           <div className="mt-4 rounded-lg border border-blue-600/20 bg-blue-50/70 p-3">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-blue-900">
               Điểm trung bình từng năm
-            </p>
-            <p className="mt-1 text-[13px] leading-snug text-blue-900/70">
-              Chỉ tính các môn đã nhập điểm. Môn để trống (không học) không được chia trung bình.
             </p>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {(["lop10", "lop11", "lop12"] as const).map((k, i) => (
                 <div key={k} className="rounded-lg bg-white px-1 py-2 text-center">
                   <span className="block text-[13px] font-semibold text-stone-500">Lớp {10 + i}</span>
-                  <span
-                    className={`tabular-nums text-base font-black ${tbNam[k] ? "text-blue-700" : "text-stone-300"}`}
-                  >
-                    {tbNam[k] || "—"}
+                  <span className="tabular-nums text-base font-black text-blue-700">
+                    {ketQua.tbNam[k] || "—"}
                   </span>
                 </div>
               ))}
             </div>
-            {tb3 ? (
+            {ketQua.tb3 ? (
               <p className="mt-2 border-t border-blue-600/15 pt-2 text-xs font-semibold text-blue-900">
-                ĐTB 3 năm (L10×1 + L11×2 + L12×3) ÷ 6: <span className="font-black">{tb3}</span>
+                ĐTB 3 năm (L10×1 + L11×2 + L12×3) ÷ 6: <span className="font-black">{ketQua.tb3}</span>
                 <span className="mt-0.5 block font-normal text-blue-900/70">
                   Đã tự động điền sang mục 2 “Điểm trung bình dùng để xét”.
                 </span>
               </p>
             ) : (
               <p className="mt-2 text-[13px] text-blue-900/70">
-                Nhập điểm ở ít nhất một năm để xem ĐTB 3 năm.
+                Nhập điểm đủ 3 năm để xem ĐTB 3 năm.
               </p>
             )}
           </div>
+            </>
+          )}
         </div>
       </aside>
     </div>
@@ -912,30 +982,7 @@ function MucQuyDoi() {
 export default function TinhDiemPage() {
   const [muc, setMuc] = useState<Muc>("hocba");
   const [bang, setBang] = useState<BangDiem>({});
-
-  // Chỉ tính trung bình các môn đã nhập điểm; môn không học / để trống
-  // không được đưa vào mẫu số (không chia tb cho môn đó).
-  const tbMotNam = (c: Cot): string => {
-    let tong = 0;
-    let dem = 0;
-    for (const mon of MON_HOC) {
-      const v = parseDiemNhanh(bang[mon]?.[c] ?? "");
-      if (v === null) continue;
-      tong += v;
-      dem += 1;
-    }
-    if (dem === 0) return "";
-    return (tong / dem).toFixed(2);
-  };
-  const tbNam = {
-    lop10: tbMotNam("l10"),
-    lop11: tbMotNam("l11"),
-    lop12: tbMotNam("l12"),
-  };
-  const ds = [tbNam.lop10, tbNam.lop11, tbNam.lop12].map((v) => parseDiem(v));
-  const tb3 = ds.every((d) => d !== null)
-    ? String(Math.round((((ds as number[])[0] + (ds as number[])[1] * 2 + (ds as number[])[2] * 3) / 6) * 100) / 100)
-    : "";
+  const [ketQuaHocBa, setKetQuaHocBa] = useState<KetQuaHocBa | null>(null);
 
   return (
     <div className="relative z-10 flex min-h-screen flex-col bg-bg text-ink">
@@ -1024,9 +1071,19 @@ export default function TinhDiemPage() {
 
         <div className="mt-4 rounded-2xl border border-stone-900/10 bg-white p-3.5 shadow-[0_24px_70px_-50px_rgba(15,99,240,0.55)] sm:p-7">
           {muc === "hocba" && (
-            <MucHocBa bang={bang} setBang={setBang} tbNam={tbNam} tb3={tb3} />
+            <MucHocBa
+              bang={bang}
+              setBang={setBang}
+              ketQua={ketQuaHocBa}
+              setKetQua={setKetQuaHocBa}
+            />
           )}
-          {muc === "totnghiep" && <MucTotNghiep tbSan={tb3} tbNam={tbNam} />}
+          {muc === "totnghiep" && (
+            <MucTotNghiep
+              tbSan={ketQuaHocBa?.tb3 ?? ""}
+              tbNam={ketQuaHocBa?.tbNam ?? { lop10: "", lop11: "", lop12: "" }}
+            />
+          )}
           {muc === "quydoi" && <MucQuyDoi />}
         </div>
       </main>
